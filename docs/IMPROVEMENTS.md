@@ -138,3 +138,27 @@ are identical, and Groq's free tier allows 200,000 tokens a day. Model: `qwen/qw
   ones (CHG-001, CHG-002). That left a 3-day baseline (1-3 Nov against 23-30 Nov) and a
   measured drop of 19.38%, instead of 18.81% for 1-19 against 21-30 Nov. Both figures come
   from tool results, but the 3-day baseline is thin. Run: `20261222T032035Z-a78410`.
+
+### 6B. Prove the diagnosis is general (KEPT)
+
+- **Hypothesis:** a detector can pass on one dataset by accident, for example if it depends on
+  the seed's IDs or their order. Two metamorphic tests should expose that.
+- **Change:** `tests/test_metamorphic.py`. It adds tests only, no code.
+  1. **Rename all 20 product IDs**, in reverse order so the sort order changes too
+     (SKU-001 → ITEM-20). The four findings must come back identical except for the IDs.
+  2. **Healthy store:** only 1-19 Nov metrics, every product active with 1,000 units, SKU-001
+     at $99, CHG-003 and CHG-004 removed, no restock orders. It must give **zero** findings.
+     The two harmless price changes (CHG-001, CHG-002) stay in as distractors.
+- **Result:** both pass on V2. To check that the tests can fail, the detector was broken on
+  purpose, one change at a time:
+
+| Deliberate bug | Caught? |
+| --- | --- |
+| Flag any fall in conversion after a price change (`<= 0` instead of `<= -30`) | Yes (both tests fail) |
+| Low-stock check only looks at IDs starting with `SKU-` | Yes (rename test) |
+| Hidden-product cover depends on the ID prefix | Yes (rename test) |
+| Two badly designed mutations that changed no value on this data | Not caught. Expected: they change no value. Recorded, not counted |
+
+- **Decision: keep.** The scorecard is unchanged (recall 3/3, precision 3/3). This method adds
+  evidence that those numbers aren't an accident of the seed. No live run was needed: no code
+  the model sees changed.
