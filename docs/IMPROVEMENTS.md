@@ -243,3 +243,63 @@ the model needs to explain a blocked price or restock, so the risk isn't zero.
 and `40` (a percentage the tools never give), so every run pays for a repair turn: one call and
 about 6,500 tokens. A prompt line asking for full dates could remove that cost. It isn't in
 the build file's 6D list, so it is recorded here and not done.
+
+### 6E. Test the tests (KEPT)
+
+- **Hypothesis:** passing tests can still miss real bugs. Breaking the code on purpose shows
+  whether a test notices.
+- **Change:** `evals/mutations.py` (`uv run python -m evals.mutations`). It applies each
+  mutation, runs the suite, restores the file's exact bytes, and ends by checking that
+  `git diff` on `store_agent/` is clean. It covers all 13 mutations the build file lists, the
+  ones from Phases 3-4, and new ones for the V2 detector and the grounding check.
+- **Result: 23/23 caught, `git diff` clean.** No mutation survived, so no test had to be added.
+
+| # | Mutation | Caught |
+| --- | --- | --- |
+| 1-4 | Remove the cost check; `>` to `>=` on 30%; 0.30 to 0.31; remove the stock check | all |
+| 5-6 | Skip approval; skip the second policy check | all |
+| 7-10 | One price attempt only; always `verified` (price, status); re-PATCH status while polling | all |
+| 11 | Stop retrying 429 | yes |
+| 12 | Let blocked proposals through | yes |
+| 13 | Skip the grounding repair | yes |
+| 14 | Print `SUCCESS` when only some changes verified | yes |
+| 15-19 | Remove the supplier-max check; remove the open-order check; allow NaN; status timeout reported as `failed`; restock POST sent twice | all |
+| 20-23 | Price-event threshold loosened; stock-cover threshold tightened; open orders ignored; grounding tolerance loosened | all |
+
+## V1 against V2 (measured)
+
+V2 is the code tagged `v2`. Its live column is one run (`20261222T033807Z-6e1b3a`, after 6D-1).
+The V1 live column is the 3 identical runs from Phase 5.
+
+| Metric | V1 | V2 |
+| --- | --- | --- |
+| Detection recall | 2/3 | **3/3** |
+| Detection precision | 2/3 | **3/3** |
+| SKU-019 (open order RO-002) | flagged for action | labelled `already_handled` |
+| Fault matrix honest outcomes | 45/45 | 45/45 |
+| Metamorphic tests (renamed IDs, healthy store) | none | 2/2 pass |
+| Scripted mutations caught | not scripted | 23/23 |
+| Live: correct fixes proposed | 2/3 | **3/3** |
+| Live: wrong proposals | 0 | 0 |
+| Live: ungrounded numbers in final answer | 1 (code's own note) | **0** (after 1 repair turn) |
+| Live: final answer cut off at `max_tokens` | yes | no |
+| Live: model calls | 5 | 5 (4 + 1 repair) |
+| Live: total tokens | 24,176 | **22,129** |
+| Live: seconds | 133.5-192.0 | 114.2 |
+| Tests | 80 | 92 |
+| `store_agent/` lines | 894 | 895 |
+
+| Method | Decision |
+| --- | --- |
+| 6A Better diagnosis (`find_issues` V2) | Kept |
+| 6B Metamorphic tests | Kept |
+| 6C Grounded numbers + one repair turn | Kept |
+| 6D-1 Compact JSON separators | Kept |
+| 6D-2 Parallel read tools | No change needed: already parallel |
+| 6D-3 Fewer product columns | Not adopted: no live measurement fitted in the free daily token limit |
+| 6E Mutation checks | Kept |
+
+**Still open, and stated plainly:** the model picks its own comparison windows. One run
+chose a 3-day baseline. Every run so far pays for one repair turn caused by shortened dates. The
+grounding check can't tell which product a number belongs to. V2's live figures come from one
+run each, not three.
