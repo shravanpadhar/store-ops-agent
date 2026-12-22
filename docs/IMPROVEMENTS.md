@@ -207,3 +207,39 @@ are identical, and Groq's free tier allows 200,000 tokens a day. Model: `qwen/qw
   `parse_change` as a `TypeAdapter` method; the session database as a `cached_property`;
   column lists as strings; and `from __future__ import annotations` removed where Python 3.11
   doesn't need it. All tests pass unchanged, apart from the cut-off note's new wording.
+
+### 6D. Fewer tokens
+
+Three methods from the build file, each judged on its own: keep only what lowers usage
+without lowering live accuracy.
+
+**6D-1. Compact JSON separators (KEPT).** Tool results are now sent as `{"a":1,"b":2}`
+instead of `{"a": 1, "b": 2}` (`tools.to_json`). The scorecard's token estimate uses the same
+function, so it measures what the model actually receives.
+
+| | After 6C | After 6D-1 |
+| --- | --- | --- |
+| All read-tool results, tokens (est.) | 1,810 | 1,665 |
+| Live: prompt tokens, calls 2 to 5 | 3,664 / 5,036 / 5,580 / 6,538 | 3,286 / 4,442 / 4,909 / 5,726 |
+| Live: total tokens | 24,915 | **22,129 (−11.2%)** |
+| Live: correct / wrong / ungrounded after repair | 3/3, 0, 0 | 3/3, 0, 0 |
+| Live: calls, repairs, seconds | 5, 1, 142.7 | 5, 1, 114.2 |
+
+The saving is larger than the 8% in the results themselves, because every tool result is
+re-sent on each later call. Run: `20261222T033807Z-6e1b3a`.
+
+**6D-2. Asking for the read tools in parallel (NO CHANGE NEEDED).** Every V2 live trace
+already shows it. Call 1 asks for all four reads together. Call 2 asks for `compare_periods`
+and `find_issues` together. There is nothing left to gain, so nothing was changed.
+
+**6D-3. Fewer product columns (NOT ADOPTED: NOT MEASURED LIVE).** Dropping `unit_cost` and
+`supplier_max_restock` from `list_products` would shrink it from about 710 to about 490 tokens
+(estimate). That is about 4% of a run, because the catalog is re-sent with each call. It wasn't
+measured live: Groq's free tier allows 200,000 tokens a day, and today's runs had used about
+178,000. Without a live measurement the rule says don't keep it. Those two columns are also what
+the model needs to explain a blocked price or restock, so the risk isn't zero.
+
+**Seen in both runs, left for later:** the first answer always contains `22` (a shortened date)
+and `40` (a percentage the tools never give), so every run pays for a repair turn: one call and
+about 6,500 tokens. A prompt line asking for full dates could remove that cost. It isn't in
+the build file's 6D list, so it is recorded here and not done.

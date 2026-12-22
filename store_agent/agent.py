@@ -1,6 +1,5 @@
 """The agent loop, the approval step and the results section. The results are built by code."""
 
-import json
 from collections.abc import Callable
 from decimal import Decimal
 
@@ -67,7 +66,7 @@ def _run_tool(session: Session, call: dict, trace: Trace) -> dict:
         entry["output"] = output
         if error:
             entry["error"] = error
-    content = json.dumps({"error": error} if error else output, default=str)
+    content = tools.to_json({"error": error} if error else output)
     return {"role": "tool", "tool_call_id": call["id"], "content": content}
 
 

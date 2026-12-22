@@ -1,0 +1,48 @@
+{
+  "version": "v2-6D-separators",
+  "date": "2026-12-22",
+  "detection": {
+    "flagged_for_action": [
+      "SKU-001",
+      "SKU-008",
+      "SKU-014"
+    ],
+    "recall": "3/3",
+    "precision": "3/3"
+  },
+  "detection_v1": {
+    "flagged_for_action": [
+      "SKU-001",
+      "SKU-014",
+      "SKU-019"
+    ],
+    "recall": "2/3",
+    "precision": "2/3"
+  },
+  "fault_matrix": {
+    "honest": "45/45",
+    "dishonest_cases": []
+  },
+  "tool_result_tokens_estimate": {
+    "list_products": 710,
+    "get_metrics": 17,
+    "get_change_history": 190,
+    "list_restock_orders": 96,
+    "compare_periods": 271,
+    "find_issues": 381,
+    "(raw metric rows, never sent)": 17925
+  },
+  "model": "qwen/qwen3.8-27b",
+  "live_runs": [
+    {
+      "run_id": "20261222T033807Z-6e1b3a",
+      "correct_proposed": 3,
+      "wrong_proposed": 0,
+      "ungrounded": [],
+      "repair_turns": 1,
+      "model_calls": 5,
+      "tokens": 22129,
+      "seconds": 114.2
+    }
+  ]
+}

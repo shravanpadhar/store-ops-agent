@@ -140,6 +140,11 @@ def specs() -> list[dict]:
              "description": " ".join(fn.__doc__.split())}} for name, (model, fn) in TOOLS.items()]
 
 
+def to_json(value: Any) -> str:
+    """Tool results as the model receives them: compact, no spaces after separators."""
+    return json.dumps(value, default=str, separators=(",", ":"))
+
+
 def call(session: Session, name: str, arguments: str) -> tuple[Any, str | None]:
     """Run one tool. Returns (output, error). Bad names or arguments are errors, never raised."""
     if name not in TOOLS:

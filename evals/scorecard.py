@@ -101,7 +101,7 @@ def tool_tokens() -> dict:
         if name == "propose_changes":
             continue
         output, error = tools.call(session, name, args.get(name, "{}"))
-        sizes[name] = len(json.dumps(output if error is None else {"error": error}, default=str)) // 4
+        sizes[name] = len(tools.to_json(output if error is None else {"error": error})) // 4
     sizes["(raw metric rows, never sent)"] = len(json.dumps(session.store.metrics())) // 4
     return sizes  # fmt: skip
 
