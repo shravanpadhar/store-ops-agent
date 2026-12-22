@@ -1,7 +1,5 @@
 """The only code that writes. Order is fixed: approval, fresh read, policy again, write, read-back."""
 
-from __future__ import annotations
-
 from collections.abc import Callable
 from typing import Literal
 
@@ -69,9 +67,8 @@ def _apply_status(store: StoreClient, change: StatusChange, product: dict) -> Re
         waited += STATUS_POLL_S
         actual = store.product(change.product_id)["status"]
     matched = actual == change.status
-    detail = f"read-back after {waited:.1f}s of polling"
-    if not matched:
-        detail += "; the change is queued and may still land, so it was not re-sent"
+    queued = "" if matched else "; the change is queued and may still land, so it was not re-sent"
+    detail = f"read-back after {waited:.1f}s of polling{queued}"
     return Result(change=change, outcome="verified" if matched else "unverified", detail=detail,
                   before=product["status"], after=actual, write_attempts=1)
 

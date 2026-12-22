@@ -1,7 +1,5 @@
 """All store arithmetic: the four API responses go into in-memory SQLite and are summed there."""
 
-from __future__ import annotations
-
 import math
 import sqlite3
 from typing import Any
@@ -9,17 +7,11 @@ from typing import Any
 Row = dict[str, Any]
 
 _TABLES = {
-    "products": (
-        "id", "name", "category", "price", "unit_cost", "stock", "status", "supplier_max_restock",
-    ),
-    "metrics": ("date", "product_id", "page_views", "add_to_carts", "orders", "revenue"),
-    "history": (
-        "id", "timestamp", "product_id", "actor", "field", "old_value", "new_value", "note",
-    ),
-    "restocks": (
-        "id", "product_id", "quantity", "unit_cost", "total_cost", "status", "created_at", "reason",
-    ),
-}  # fmt: skip
+    "products": "id name category price unit_cost stock status supplier_max_restock",
+    "metrics": "date product_id page_views add_to_carts orders revenue",
+    "history": "id timestamp product_id actor field old_value new_value note",
+    "restocks": "id product_id quantity unit_cost total_cost status created_at reason",
+}
 
 _WINDOW_SQL = """
 SELECT SUM(m.page_views) AS views, SUM(m.orders) AS orders, SUM(m.revenue) AS revenue,
@@ -44,7 +36,7 @@ def load(products: list[Row], metrics: list[Row], history: list[Row],
     db = sqlite3.connect(":memory:")
     db.row_factory = sqlite3.Row
     for table, rows in zip(_TABLES, (products, metrics, history, restocks), strict=True):
-        columns = _TABLES[table]
+        columns = _TABLES[table].split()
         db.execute(f"CREATE TABLE {table} ({', '.join(columns)})")
         placeholders = ", ".join(f":{c}" for c in columns)
         db.executemany(
@@ -54,11 +46,6 @@ def load(products: list[Row], metrics: list[Row], history: list[Row],
     return db
 
 
-def _days(db: sqlite3.Connection, start: str, end: str) -> int:
-    sql = "SELECT COUNT(DISTINCT date) FROM metrics WHERE date BETWEEN ? AND ?"
-    return db.execute(sql, (start, end)).fetchone()[0]
-
-
 def _pct_change(old: float | None, new: float | None) -> float | None:
     if old is None or new is None or old == 0:
         return None
@@ -66,7 +53,8 @@ def _pct_change(old: float | None, new: float | None) -> float | None:
 
 
 def _window(db: sqlite3.Connection, start: str, end: str, product_id: str | None) -> Row:
-    days = _days(db, start, end)
+    sql = "SELECT COUNT(DISTINCT date) FROM metrics WHERE date BETWEEN ? AND ?"
+    days = db.execute(sql, (start, end)).fetchone()[0]
     if days == 0:
         raise ValueError(f"no metrics between {start} and {end}")
     raw = db.execute(_WINDOW_SQL, {"start": start, "end": end, "product_id": product_id}).fetchone()

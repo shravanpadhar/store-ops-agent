@@ -1,13 +1,12 @@
 """The agent loop, the approval step and the results section. The results are built by code."""
 
-from __future__ import annotations
-
 import json
 from collections.abc import Callable
 from decimal import Decimal
 
 from store_agent import tools
 from store_agent.executor import Result, apply_change
+from store_agent.grounding import ungrounded_numbers
 from store_agent.policy import PriceChange, RestockChange, cents
 from store_agent.tools import PlanItem, Session
 from store_agent.trace import Trace
@@ -17,13 +16,12 @@ ChatFn = Callable[[list[dict], list[dict]], tuple[dict, dict]]
 ApproveFn = Callable[[PlanItem], bool]
 
 SYSTEM_PROMPT = """You are a store operations analyst. Find out why revenue fell and propose fixes.
-
 Rules:
 1. Investigate before concluding. Read the catalog, the change history and the restock orders,
    then use compare_periods and find_issues. Choose the comparison windows yourself, state them,
    and leave out any day on which a relevant change happened part-way through.
-2. Do no arithmetic. Copy every number you write from a tool result, with its unit. If no tool
-   gives a number you need, say that instead of working it out.
+2. Do no arithmetic. Copy every number you write from a tool result, with its unit: code checks.
+   If no tool gives a number you need, say that instead of working it out.
 3. Always cite product IDs (several names are nearly identical), change IDs and order IDs.
 4. Keep three groups apart: root causes (with the change that caused them), urgent risks that
    are not causes, and problems that are already being handled (propose nothing for those).
@@ -31,24 +29,34 @@ Rules:
 6. You cannot write to the store. Use propose_changes; a human approves each change and code
    applies and verifies it afterwards. If a change is blocked, read why and propose an allowed
    alternative or explain. Never say a change was applied or that revenue recovered.
-
 Final answer, short, in this order: measured change (with windows), root causes, urgent risks,
 already handled, proposed changes, follow-ups for the manager."""
+
+REPAIR = ("Code checked your answer: these numbers are in no tool result: {}. Rewrite the whole answer:"
+          " copy numbers exactly from tool results, write dates as YYYY-MM-DD, or leave them out.")
 
 
 def investigate(request: str, session: Session, chat: ChatFn, trace: Trace,
                 max_calls: int = MAX_MODEL_CALLS) -> str:  # fmt: skip
     """Run the model with the tools until it answers. Returns its final text."""
     messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": request}]
-    specs = tools.specs()
+    specs, repaired = tools.specs(), False
     for _ in range(max_calls):
         with trace.step("model", "chat", {"message_count": len(messages)}) as entry:
             message, usage = chat(messages, specs)
             entry["output"], entry["usage"] = message, usage
         messages.append(message)
-        if not message.get("tool_calls"):
-            return message.get("content") or ""
-        messages.extend(_run_tool(session, call, trace) for call in message["tool_calls"])
+        if message.get("tool_calls"):
+            messages.extend(_run_tool(session, call, trace) for call in message["tool_calls"])
+            continue
+        text = message.get("content") or ""
+        evidence = [request] + [m["content"] for m in messages if m["role"] == "tool"]
+        with trace.step("grounding", "numbers", {"repaired": repaired}) as entry:
+            missing = entry["output"] = ungrounded_numbers(text, evidence)
+        if not missing or repaired:  # one repair turn at most, then a visible warning
+            return f"WARNING: not found in any tool result: {', '.join(missing)}\n\n{text}" if missing else text
+        repaired = True
+        messages.append({"role": "user", "content": REPAIR.format(", ".join(missing))})
     return f"Stopped: the model used all {max_calls} calls without giving a final answer."
 
 
@@ -97,8 +105,7 @@ def report(results: list[Result]) -> tuple[str, int]:
     """Results section and exit code. SUCCESS only if every approved change was verified."""
     lines = ["RESULTS"]
     for r in results:
-        c = r.change
-        change = f"{c.kind} {c.product_id}: {r.before or '-'} -> {r.after or '-'}"
+        change = f"{r.change.kind} {r.change.product_id}: {r.before or '-'} -> {r.after or '-'}"
         lines.append(f"  {r.outcome.upper():<10} {change}  ({r.detail})")
     approved = [r for r in results if r.outcome != "rejected"]
     verified = [r for r in approved if r.outcome == "verified"]

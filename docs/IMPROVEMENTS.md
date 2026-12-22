@@ -162,3 +162,48 @@ are identical, and Groq's free tier allows 200,000 tokens a day. Model: `qwen/qw
 - **Decision: keep.** The scorecard is unchanged (recall 3/3, precision 3/3). This method adds
   evidence that those numbers aren't an accident of the seed. No live run was needed: no code
   the model sees changed.
+
+### 6C. Grounded numbers (KEPT)
+
+- **Hypothesis:** "use only tool numbers" in the prompt is a request, not a check. A code check
+  plus one repair turn should remove ungrounded numbers from the final answer without hiding
+  any that remain.
+- **Change:** `store_agent/grounding.py` (the reference `ungrounded_numbers`) runs on every
+  final answer against the request plus every tool result. If any number is missing, the model
+  gets **one** repair turn, which names the numbers. If any are still missing, the answer is
+  printed with `WARNING: not found in any tool result: ...` above it. Every check is a
+  `grounding` step in the trace. The `max_tokens` cut-off note no longer contains a number, so
+  the check never flags the code's own words. The scorecard now imports this module instead of
+  keeping its own copy.
+- **Tests:** grounded text passes (precision shown, thousands separators, IDs and dates
+  skipped, request counted). Invented and misrounded numbers are caught. An ungrounded answer
+  gets exactly one repair turn. A second failure is flagged, never looped. Skipping the repair
+  (mutation) fails 2 tests.
+
+| Live (1 run) | After 6A | After 6C |
+| --- | --- | --- |
+| Correct fixes / wrong | 3/3, 0 | 3/3, 0 |
+| Ungrounded numbers in final answer | 1 (`22`) | **0** |
+| Repair turns | - | 1 |
+| Model calls | 4 | 5 |
+| Total tokens | 17,209 | 24,915 |
+| Seconds | 79.3 | 142.7 |
+
+- **What the repair fixed (run `20261222T033226Z-7f8980`):** the first answer had `22`
+  ("2026-11-21/22") and `40` ("a 40% markup"; the tools give 99.00 → 139.00, not a
+  percentage). The repaired answer wrote "2026-11-21/2026-11-22" and "(99.00 → 139.00)".
+- **Decision: keep.** It costs one extra call and about 7,700 tokens, *only when the check
+  fails*. In exchange, every number in the answer is checked in code. 6D works on the token
+  cost.
+- **Known limit (for the README):** the check proves a number exists in the evidence, not that
+  it is attached to the right product. In this run "supplier max 400" is right (SKU-008's limit
+  is 400), but the check would also have passed it for a product whose limit is 600.
+- **An invalid run, recorded honestly:** the first 6C live run (`20261222T033016Z-810a8b`)
+  loaded a temporarily mutated `agent.py`. A mutation test was running at the same moment, and
+  the scorecard imports the agent only when the live part starts. Its numbers are discarded
+  and the run above replaces it. From now on, no files change while a live run is in progress.
+- **Line budget:** adding `grounding.py` took `store_agent/` to 937 lines. Getting back to
+  **891** meant deleting and simplifying, not reflowing: an unneeded `max_attempts` guard;
+  `parse_change` as a `TypeAdapter` method; the session database as a `cached_property`;
+  column lists as strings; and `from __future__ import annotations` removed where Python 3.11
+  doesn't need it. All tests pass unchanged, apart from the cut-off note's new wording.

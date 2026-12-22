@@ -1,7 +1,5 @@
 """HTTP client for the mock store. Retries 429 only; every other failure becomes StoreError."""
 
-from __future__ import annotations
-
 import time
 from collections.abc import Callable
 from typing import Any
@@ -20,8 +18,6 @@ class StoreClient:
 
     def __init__(self, http: httpx.Client, sleep: Callable[[float], None] = time.sleep,
                  max_attempts: int = 5) -> None:  # fmt: skip
-        if max_attempts < 1:
-            raise ValueError("max_attempts must be at least 1")
         self._http = http
         self._max_attempts = max_attempts
         self.sleep = sleep

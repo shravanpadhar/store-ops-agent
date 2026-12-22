@@ -1,9 +1,7 @@
 """Change models and the write policy. `check` is a pure function: no I/O, no prompt."""
 
-from __future__ import annotations
-
 from decimal import ROUND_HALF_EVEN, Decimal
-from typing import Annotated, Any, Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
@@ -32,12 +30,7 @@ class RestockChange(_Change):
 
 
 Change = Annotated[PriceChange | StatusChange | RestockChange, Field(discriminator="kind")]
-_CHANGE = TypeAdapter(Change)
-
-
-def parse_change(data: Any) -> PriceChange | StatusChange | RestockChange:
-    """Validate model-supplied input. Raises pydantic.ValidationError."""
-    return _CHANGE.validate_python(data)
+parse_change = TypeAdapter(Change).validate_python  # model-supplied input; raises ValidationError
 
 
 def cents(value: float) -> Decimal:

@@ -13,7 +13,6 @@ import argparse
 import itertools
 import json
 import os
-import re
 import time
 from datetime import date
 from pathlib import Path
@@ -25,6 +24,7 @@ from evals.v1 import find_issues_v1
 from store_agent import analysis, tools
 from store_agent.client import StoreClient
 from store_agent.executor import apply_change
+from store_agent.grounding import ungrounded_numbers
 from store_agent.policy import PriceChange, RestockChange, StatusChange
 from store_api.app import create_app
 from store_api.models import FaultConfig
@@ -108,26 +108,6 @@ def tool_tokens() -> dict:
 
 # --- live part ---------------------------------------------------------------------------
 
-_IGNORED = re.compile(r"\b(?:SKU|RO|CHG)-\d+\b|\b\d{4}-\d{2}-\d{2}(?:T[\d:]+Z?)?")
-_NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
-
-
-def _numbers(text: str) -> list[str]:
-    return [m.replace(",", "") for m in _NUMBER.findall(_IGNORED.sub(" ", text))]
-
-
-def ungrounded_numbers(prose: str, evidence: list[Any]) -> list[str]:
-    """Numbers in the prose that match no evidence number at the precision shown."""
-    known = [float(n) for n in _numbers(json.dumps(evidence, default=str))]
-    missing = []
-    for shown in _numbers(prose):
-        decimals = len(shown.partition(".")[2])
-        tolerance = 0.5 * 10**-decimals + 1e-9
-        if not any(abs(value - float(shown)) <= tolerance for value in known):
-            missing.append(shown)
-    return missing
-
-
 def live_run() -> dict:
     from store_agent.agent import execute_plan, investigate
     from store_agent.cli import DEFAULT_REQUEST
@@ -154,6 +134,7 @@ def live_run() -> dict:
         "correct_proposed": len(proposed & CORRECT_FIXES),
         "wrong_proposed": len(proposed - CORRECT_FIXES),
         "ungrounded": ungrounded_numbers(text, evidence),
+        "repair_turns": sum(s["kind"] == "grounding" for s in trace.steps) - 1,
         "model_calls": len(models),
         "tokens": sum(s["usage"].get("total_tokens", 0) for s in models),
         "seconds": round(seconds, 1),
@@ -193,15 +174,15 @@ def render(card: dict) -> str:
         lines.append(f"| Tokens (est.) {name} | {size} |")
     if "live_runs" in card:
         lines += ["", f"Live: model {card['model']}, {len(card['live_runs'])} runs", "",
-                  "| Run | Correct /3 | Wrong | Ungrounded numbers | Calls | Tokens | Seconds |",
-                  "| --- | --- | --- | --- | --- | --- | --- |"]  # fmt: skip
+                  "| Run | Correct /3 | Wrong | Ungrounded numbers | Repairs | Calls | Tokens | Seconds |",
+                  "| --- | --- | --- | --- | --- | --- | --- | --- |"]  # fmt: skip
         for r in card["live_runs"]:
             if "error" in r:
-                lines.append(f"| {r['run_id']} | FAILED: {r['error'][:120]} | | | | | |")
+                lines.append(f"| {r['run_id']} | FAILED: {r['error'][:120]} | | | | | | |")
                 continue
             ungrounded = f"{len(r['ungrounded'])} {r['ungrounded']}" if r["ungrounded"] else "0"
             lines.append(f"| {r['run_id']} | {r['correct_proposed']} | {r['wrong_proposed']} | "
-                         f"{ungrounded} | {r['model_calls']} | {r['tokens']} | {r['seconds']} |")  # fmt: skip
+                         f"{ungrounded} | {r.get('repair_turns', '-')} | {r['model_calls']} | {r['tokens']} | {r['seconds']} |")  # fmt: skip
     return "\n".join(lines)
 
 

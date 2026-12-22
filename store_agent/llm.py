@@ -58,7 +58,7 @@ class LLM:
         choice = data["choices"][0]
         message = _clean(choice["message"])
         if choice.get("finish_reason") == "length" and not message.get("tool_calls"):
-            message["content"] += f"\n[Answer cut off at max_tokens={self.max_tokens}.]"
+            message["content"] += "\n[Answer cut off: the model reached its max_tokens limit.]"
         return message, data.get("usage", {})
 
 
@@ -68,6 +68,5 @@ def _clean(message: dict[str, Any]) -> dict:
     cleaned: dict[str, Any] = {"role": "assistant", "content": content}
     if message.get("tool_calls"):
         cleaned["tool_calls"] = [{"id": c["id"], "type": "function", "function": {
-            "name": c["function"]["name"], "arguments": c["function"]["arguments"]}}
-            for c in message["tool_calls"]]  # fmt: skip
+            k: c["function"][k] for k in ("name", "arguments")}} for c in message["tool_calls"]]
     return cleaned

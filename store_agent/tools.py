@@ -1,11 +1,10 @@
 """Typed tools offered to the model. All read except propose_changes, which only checks policy."""
 
-from __future__ import annotations
-
 import json
 import sqlite3
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from functools import cached_property
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -27,14 +26,13 @@ class PlanItem:
 @dataclass
 class Session:
     store: StoreClient
-    db: sqlite3.Connection | None = None
     plan: list[PlanItem] = field(default_factory=list)
 
-    def ensure_db(self) -> sqlite3.Connection:
-        if self.db is None:
-            s = self.store
-            self.db = analysis.load(s.products(), s.metrics(), s.change_history(), s.restock_orders())
-        return self.db
+    @cached_property
+    def db(self) -> sqlite3.Connection:
+        """All four endpoints in SQLite, read once, on first use."""
+        s = self.store
+        return analysis.load(s.products(), s.metrics(), s.change_history(), s.restock_orders())
 
 
 class NoArgs(BaseModel):
@@ -70,11 +68,10 @@ def list_products(session: Session, _: NoArgs) -> list[dict]:
 
 
 def get_metrics(session: Session, _: NoArgs) -> dict:
-    """Load 30 days of daily metrics into SQLite. Returns the row count and date range only."""
-    db = session.ensure_db()
-    rows, first, last = db.execute("SELECT COUNT(*), MIN(date), MAX(date) FROM metrics").fetchone()
-    return {"rows_loaded": rows, "first_date": first, "last_date": last,
-            "note": "Rows are in SQLite. Use compare_periods or find_issues to read them."}  # fmt: skip
+    """Load the daily metrics into SQLite. Returns only the row count and date range: read the
+    rows through compare_periods or find_issues."""
+    sql = "SELECT COUNT(*) AS rows_loaded, MIN(date) AS first_date, MAX(date) AS last_date FROM metrics"
+    return dict(session.db.execute(sql).fetchone())
 
 
 def get_change_history(session: Session, _: NoArgs) -> list[dict]:
@@ -90,14 +87,14 @@ def list_restock_orders(session: Session, _: NoArgs) -> list[dict]:
 def compare_periods(session: Session, args: ComparePeriods) -> dict:
     """Per-day views, orders, revenue, gross profit and conversion for two inclusive windows,
     their % changes, and which products lost revenue. Set product_id for one product."""
-    return analysis.compare_periods(session.ensure_db(), **args.model_dump())
+    return analysis.compare_periods(session.db, **args.model_dump())
 
 
 def find_issues(session: Session, _: NoArgs) -> list[dict]:
     """Diagnosis computed in code: price changes still in effect that cut conversion by 30%+,
     hidden products that were selling, and stock under 7 days of cover. Each finding has a
     role: cause, urgent_risk or already_handled (an open restock order covers it)."""
-    return analysis.find_issues(session.ensure_db())
+    return analysis.find_issues(session.db)
 
 
 def propose_changes(session: Session, args: ProposeChanges) -> list[dict]:
@@ -139,12 +136,8 @@ TOOLS: dict[str, tuple[type[BaseModel], ToolFn]] = {f.__name__: (model, f) for m
 
 def specs() -> list[dict]:
     """OpenAI-style tool definitions."""
-    return [
-        {"type": "function",
-         "function": {"name": name, "description": " ".join(fn.__doc__.split()),
-                      "parameters": model.model_json_schema()}}
-        for name, (model, fn) in TOOLS.items()
-    ]  # fmt: skip
+    return [{"type": "function", "function": {"name": name, "parameters": model.model_json_schema(),
+             "description": " ".join(fn.__doc__.split())}} for name, (model, fn) in TOOLS.items()]
 
 
 def call(session: Session, name: str, arguments: str) -> tuple[Any, str | None]:

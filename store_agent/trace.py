@@ -1,7 +1,5 @@
 """JSON trace: one entry per step. Steps that raise are recorded too. Headers are never recorded."""
 
-from __future__ import annotations
-
 import json
 import time
 import uuid

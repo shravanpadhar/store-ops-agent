@@ -191,10 +191,31 @@ def test_llm_flags_an_answer_cut_off_by_max_tokens() -> None:
                           "finish_reason": "length"}]}  # fmt: skip
     http = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, json=reply)))
     message, _ = LLM("https://llm.test/v1", "m", "k", max_tokens=50, http=http)([], [])
-    assert message["content"].endswith("[Answer cut off at max_tokens=50.]")
+    # The note has no digits, so the grounding check never flags the code's own words.
+    assert message["content"].endswith("[Answer cut off: the model reached its max_tokens limit.]")
 
 
 def test_llm_from_env_needs_a_key(monkeypatch) -> None:
     monkeypatch.delenv("LLM_API_KEY", raising=False)
     with pytest.raises(LLMError, match="LLM_API_KEY"):
         LLM.from_env()
+
+
+def test_ungrounded_answer_gets_one_repair_turn(store) -> None:
+    model = ScriptedModel(calls(("find_issues", {})), answer("Revenue fell 23.5%."),
+                          answer("SKU-008 has 3.0 days of cover."))  # fmt: skip
+    trace = Trace(directory=".unused")
+    text = investigate("Why?", Session(store.client()), model, trace)
+    assert text == "SKU-008 has 3.0 days of cover."
+    repair = model.seen[-1][-1]
+    assert repair["role"] == "user" and "23.5" in repair["content"]
+    checks = [s["output"] for s in trace.steps if s["kind"] == "grounding"]
+    assert checks == [["23.5"], []]
+
+
+def test_still_ungrounded_after_repair_is_flagged_not_hidden(store) -> None:
+    model = ScriptedModel(answer("Revenue fell 23.5%."), answer("Revenue fell 24%."),
+                          answer("never requested"))  # fmt: skip
+    text = investigate("Why?", Session(store.client()), model, Trace(directory=".unused"))
+    assert text == "WARNING: not found in any tool result: 24\n\nRevenue fell 24%."
+    assert len(model.seen) == 2  # exactly one repair turn, never a loop

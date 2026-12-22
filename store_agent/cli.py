@@ -1,7 +1,5 @@
 """Entry point: investigate, ask the human about each change, apply, report. Always saves a trace."""
 
-from __future__ import annotations
-
 import os
 import sys
 
@@ -49,8 +47,7 @@ def main() -> int:
             with trace.step("request", "manager", request) as entry:
                 entry["output"] = {"model": llm.model, "store": store_url}
             print(investigate(request, session, llm, trace))
-            results = execute_plan(session, ask, trace)
-            text, code = report(results)
+            text, code = report(execute_plan(session, ask, trace))
             with trace.step("report", "results", None) as entry:
                 entry["output"] = text
             print("\n" + text)
