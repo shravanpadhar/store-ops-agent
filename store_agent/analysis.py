@@ -116,11 +116,7 @@ def _revenue_breakdown(db: sqlite3.Connection, base: Row, recent: Row, product_i
 
 
 def compare_periods(
-    db: sqlite3.Connection,
-    base_start: str,
-    base_end: str,
-    recent_start: str,
-    recent_end: str,
+    db: sqlite3.Connection, base_start: str, base_end: str, recent_start: str, recent_end: str,
     product_id: str | None = None,
 ) -> Row:
     """Per-day totals for two inclusive date windows, their % changes, and who lost revenue."""

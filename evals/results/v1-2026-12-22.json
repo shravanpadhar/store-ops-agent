@@ -1,0 +1,26 @@
+{
+  "version": "v1",
+  "date": "2026-12-22",
+  "detection": {
+    "flagged_for_action": [
+      "SKU-001",
+      "SKU-014",
+      "SKU-019"
+    ],
+    "recall": "2/3",
+    "precision": "2/3"
+  },
+  "fault_matrix": {
+    "honest": "45/45",
+    "dishonest_cases": []
+  },
+  "tool_result_tokens_estimate": {
+    "list_products": 779,
+    "get_metrics": 38,
+    "get_change_history": 205,
+    "list_restock_orders": 104,
+    "compare_periods": 291,
+    "find_issues": 116,
+    "(raw metric rows, never sent)": 17925
+  }
+}

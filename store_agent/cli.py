@@ -37,16 +37,11 @@ def ask(item: PlanItem) -> bool:
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")  # model text can contain characters cp1252 lacks
-    api_key = os.environ.get("LLM_API_KEY", "")
-    if not api_key:
-        print("LLM_API_KEY is not set. Copy .env.example to .env, add your key, and run with "
-              "`uv run --env-file .env store-agent`.")  # fmt: skip
+    try:
+        llm = LLM.from_env()
+    except LLMError as error:
+        print(f"{error} Run with `uv run --env-file .env store-agent`.")
         return 2
-    llm = LLM(
-        base_url=os.environ.get("LLM_BASE_URL", "https://api.groq.com/openai/v1"),
-        model=os.environ.get("LLM_MODEL", "qwen/qwen3.8-27b"),
-        api_key=api_key,
-    )
     request = " ".join(sys.argv[1:]) or DEFAULT_REQUEST
     trace = Trace()
     store_url = os.environ.get("STORE_BASE_URL", "http://127.0.0.1:8100")
@@ -56,8 +51,6 @@ def main() -> int:
             with trace.step("request", "manager", request) as entry:
                 entry["output"] = {"model": llm.model, "store": store_url}
             print(investigate(request, session, llm, trace))
-            if not session.plan:
-                print("\nNo changes were proposed.")
             results = execute_plan(session, ask, trace)
             text, code = report(results)
             with trace.step("report", "results", None) as entry:

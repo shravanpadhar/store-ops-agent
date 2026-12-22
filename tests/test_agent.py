@@ -11,7 +11,7 @@ import pytest
 from store_agent import tools
 from store_agent.agent import MAX_MODEL_CALLS, execute_plan, investigate, report
 from store_agent.cli import is_yes
-from store_agent.llm import LLM
+from store_agent.llm import LLM, LLMError
 from store_agent.tools import Session
 from store_agent.trace import Trace
 
@@ -174,12 +174,27 @@ def test_llm_waits_out_429_and_never_leaks_the_key() -> None:
         return replies.pop(0)
 
     slept: list[float] = []
-    llm = LLM("https://llm.test/v1", "m", "gsk_secret", httpx.Client(
+    llm = LLM("https://llm.test/v1", "m", "gsk_secret", http=httpx.Client(
         transport=httpx.MockTransport(handler)), sleep=slept.append)  # fmt: skip
     message, usage = llm([{"role": "user", "content": "hi"}], [])
     assert message == {"role": "assistant", "content": "ok"}
     assert usage == {"total_tokens": 5} and slept == [3.0]
-    assert json.loads(sent[0].content)["temperature"] == 0
+    body = json.loads(sent[0].content)
+    assert (body["temperature"], body["max_tokens"]) == (0, 1000)
     assert sent[0].headers["Authorization"] == "Bearer gsk_secret"  # the header is the only place
     assert all(b"gsk_secret" not in r.content for r in sent)
     assert "gsk_secret" not in str(message) + str(usage)
+
+
+def test_llm_flags_an_answer_cut_off_by_max_tokens() -> None:
+    reply = {"choices": [{"message": {"role": "assistant", "content": "Root causes: SKU-0"},
+                          "finish_reason": "length"}]}  # fmt: skip
+    http = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, json=reply)))
+    message, _ = LLM("https://llm.test/v1", "m", "k", max_tokens=50, http=http)([], [])
+    assert message["content"].endswith("[Answer cut off at max_tokens=50.]")
+
+
+def test_llm_from_env_needs_a_key(monkeypatch) -> None:
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    with pytest.raises(LLMError, match="LLM_API_KEY"):
+        LLM.from_env()

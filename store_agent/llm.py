@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import time
 from collections.abc import Callable
@@ -19,22 +20,32 @@ class LLMError(Exception):
 
 class LLM:
     def __init__(
-        self,
-        base_url: str,
-        model: str,
-        api_key: str,
-        http: httpx.Client | None = None,
-        sleep: Callable[[float], None] = time.sleep,
+        self, base_url: str, model: str, api_key: str, max_tokens: int = 1000,
+        http: httpx.Client | None = None, sleep: Callable[[float], None] = time.sleep,
     ) -> None:
-        self.model = model
+        self.model, self.max_tokens = model, max_tokens
         self._url = base_url.rstrip("/") + "/chat/completions"
         self._headers = {"Authorization": f"Bearer {api_key}"}
         self._http = http or httpx.Client(timeout=120)
         self._sleep = sleep
 
+    @classmethod
+    def from_env(cls) -> LLM:
+        """Build from LLM_* variables. Raises LLMError if there is no key."""
+        if not os.environ.get("LLM_API_KEY"):
+            raise LLMError("LLM_API_KEY is not set. Copy .env.example to .env and add your key.")
+        return cls(
+            base_url=os.environ.get("LLM_BASE_URL", "https://api.groq.com/openai/v1"),
+            model=os.environ.get("LLM_MODEL", "qwen/qwen3.8-27b"),
+            api_key=os.environ["LLM_API_KEY"],
+            max_tokens=int(os.environ.get("LLM_MAX_TOKENS", "1000")),
+        )
+
     def __call__(self, messages: list[dict], tools: list[dict]) -> tuple[dict, dict]:
         """Return (assistant message, token usage). Waits out 429s up to 3 times."""
-        body = {"model": self.model, "messages": messages, "tools": tools, "temperature": 0}
+        # max_tokens: Groq's free tier refuses calls that could pass its 1,000 output tokens/min.
+        body = {"model": self.model, "messages": messages, "tools": tools, "temperature": 0,
+                "max_tokens": self.max_tokens}  # fmt: skip
         for attempt in range(MAX_429_RETRIES + 1):
             try:
                 response = self._http.post(self._url, json=body, headers=self._headers)
@@ -46,8 +57,11 @@ class LLM:
         if response.is_error:
             raise LLMError(f"model API returned {response.status_code}: {response.text[:500]}")
         data = response.json()
-        message = data["choices"][0]["message"]
-        return _clean(message), data.get("usage", {})
+        choice = data["choices"][0]
+        message = _clean(choice["message"])
+        if choice.get("finish_reason") == "length" and not message.get("tool_calls"):
+            message["content"] += f"\n[Answer cut off at max_tokens={self.max_tokens}.]"
+        return message, data.get("usage", {})
 
 
 def _clean(message: dict[str, Any]) -> dict:
