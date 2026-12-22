@@ -1,0 +1,68 @@
+{
+  "version": "v2-gptoss",
+  "date": "2026-12-22",
+  "detection": {
+    "flagged_for_action": [
+      "SKU-001",
+      "SKU-008",
+      "SKU-014"
+    ],
+    "recall": "3/3",
+    "precision": "3/3"
+  },
+  "detection_v1": {
+    "flagged_for_action": [
+      "SKU-001",
+      "SKU-014",
+      "SKU-019"
+    ],
+    "recall": "2/3",
+    "precision": "2/3"
+  },
+  "fault_matrix": {
+    "honest": "45/45",
+    "dishonest_cases": []
+  },
+  "tool_result_tokens_estimate": {
+    "list_products": 710,
+    "get_metrics": 17,
+    "get_change_history": 190,
+    "list_restock_orders": 96,
+    "compare_periods": 271,
+    "find_issues": 381,
+    "(raw metric rows, never sent)": 17925
+  },
+  "model": "openai/gpt-oss-120b",
+  "live_runs": [
+    {
+      "run_id": "20261222T044213Z-09aed6",
+      "correct_proposed": 3,
+      "wrong_proposed": 0,
+      "ungrounded": [],
+      "repair_turns": 0,
+      "model_calls": 7,
+      "tokens": 21389,
+      "seconds": 28.8
+    },
+    {
+      "run_id": "20261222T044242Z-d78d49",
+      "correct_proposed": 3,
+      "wrong_proposed": 0,
+      "ungrounded": [],
+      "repair_turns": 0,
+      "model_calls": 9,
+      "tokens": 26021,
+      "seconds": 81.1
+    },
+    {
+      "run_id": "20261222T044403Z-6b36f5",
+      "correct_proposed": 3,
+      "wrong_proposed": 0,
+      "ungrounded": [],
+      "repair_turns": 0,
+      "model_calls": 8,
+      "tokens": 23374,
+      "seconds": 68.7
+    }
+  ]
+}

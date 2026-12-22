@@ -1,0 +1,737 @@
+{
+  "run_id": "20261222T043852Z-526b64",
+  "steps": [
+    {
+      "kind": "request",
+      "name": "manager",
+      "input": "Revenue is down about 20% recently even though traffic is roughly flat. Find out why and propose fixes.",
+      "output": {
+        "model": "openai/gpt-oss-120b",
+        "store": "http://127.0.0.1:8100"
+      },
+      "latency_ms": 0.0
+    },
+    {
+      "kind": "model",
+      "name": "chat",
+      "input": {
+        "message_count": 2
+      },
+      "output": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "fc_6e766746-95cd-47ed-b7cf-65702ac541f7",
+            "type": "function",
+            "function": {
+              "name": "list_products",
+              "arguments": "{}"
+            }
+          }
+        ]
+      },
+      "usage": {
+        "queue_time": 0.158968544,
+        "prompt_tokens": 958,
+        "prompt_time": 0.004924235,
+        "completion_tokens": 59,
+        "completion_time": 0.092934153,
+        "total_tokens": 1017,
+        "total_time": 0.097858388,
+        "prompt_tokens_details": {
+          "cached_tokens": 768
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 40
+        }
+      },
+      "latency_ms": 322.4
+    },
+    {
+      "kind": "tool",
+      "name": "list_products",
+      "input": "{}",
+      "output": [
+        {
+          "id": "SKU-001",
+          "name": "AeroPod Pro Wireless Earbuds",
+          "price": 139.0,
+          "unit_cost": 42.0,
+          "stock": 310,
+          "status": "active",
+          "supplier_max_restock": 500
+        },
+        {
+          "id": "SKU-002",
+          "name": "AeroPod Pro Wireless Earbuds (Mini)",
+          "price": 79.0,
+          "unit_cost": 31.0,
+          "stock": 215,
+          "status": "active",
+          "supplier_max_restock": 500
+        },
+        {
+          "id": "SKU-003",
+          "name": "StudioWave ANC Headphones",
+          "price": 189.0,
+          "unit_cost": 78.0,
+          "stock": 140,
+          "status": "active",
+          "supplier_max_restock": 300
+        },
+        {
+          "id": "SKU-004",
+          "name": "PulseGo Portable Bluetooth Speaker",
+          "price": 64.0,
+          "unit_cost": 24.0,
+          "stock": 190,
+          "status": "active",
+          "supplier_max_restock": 400
+        },
+        {
+          "id": "SKU-005",
+          "name": "ClearCast USB-C Podcast Mic",
+          "price": 119.0,
+          "unit_cost": 46.0,
+          "stock": 125,
+          "status": "active",
+          "supplier_max_restock": 300
+        },
+        {
+          "id": "SKU-006",
+          "name": "Acoustic Foam Desk Panels (6-Pack)",
+          "price": 38.0,
+          "unit_cost": 12.0,
+          "stock": 260,
+          "status": "active",
+          "supplier_max_restock": 500
+        },
+        {
+          "id": "SKU-007",
+          "name": "Braided Aux Audio Cable 1.5m",
+          "price": 16.0,
+          "unit_cost": 4.5,
+          "stock": 420,
+          "status": "active",
+          "supplier_max_restock": 800
+        },
+        {
+          "id": "SKU-008",
+          "name": "Luma Desk Lamp Pro",
+          "price": 74.0,
+          "unit_cost": 28.0,
+          "stock": 105,
+          "status": "active",
+          "supplier_max_restock": 400
+        },
+        {
+          "id": "SKU-009",
+          "name": "Luma Desk Lamp",
+          "price": 49.0,
+          "unit_cost": 19.0,
+          "stock": 280,
+          "status": "active",
+          "supplier_max_restock": 400
+        },
+        {
+          "id": "SKU-010",
+          "name": "KeyFlow Compact Mechanical Keyboard",
+          "price": 129.0,
+          "unit_cost": 52.0,
+          "stock": 160,
+          "status": "active",
+          "supplier_max_restock": 300
+        },
+        {
+          "id": "SKU-011",
+          "name": "GlideErgo Wireless Vertical Mouse",
+          "price": 54.0,
+          "unit_cost": 20.0,
+          "stock": 230,
+          "status": "active",
+          "supplier_max_restock": 400
+        },
+        {
+          "id": "SKU-012",
+          "name": "MonitorBar LED Screen Light",
+          "price": 62.0,
+          "unit_cost": 23.0,
+          "stock": 175,
+          "status": "active",
+          "supplier_max_restock": 350
+        },
+        {
+          "id": "SKU-013",
+          "name": "FeltDesk Wool Desk Mat (Large)",
+          "price": 44.0,
+          "unit_cost": 15.0,
+          "stock": 310,
+          "status": "active",
+          "supplier_max_restock": 500
+        },
+        {
+          "id": "SKU-014",
+          "name": "ErgoStand Aluminum Laptop Riser",
+          "price": 58.0,
+          "unit_cost": 18.0,
+          "stock": 240,
+          "status": "hidden",
+          "supplier_max_restock": 500
+        },
+        {
+          "id": "SKU-015",
+          "name": "VoltHub 7-in-1 USB-C Dock",
+          "price": 68.0,
+          "unit_cost": 26.0,
+          "stock": 195,
+          "status": "active",
+          "supplier_max_restock": 400
+        },
+        {
+          "id": "SKU-016",
+          "name": "GaN 65W Dual-Port Wall Charger",
+          "price": 42.0,
+          "unit_cost": 15.0,
+          "stock": 290,
+          "status": "active",
+          "supplier_max_restock": 500
+        },
+        {
+          "id": "SKU-017",
+          "name": "MagSnap Aluminum Phone Stand",
+          "price": 29.0,
+          "unit_cost": 9.5,
+          "stock": 340,
+          "status": "active",
+          "supplier_max_restock": 600
+        },
+        {
+          "id": "SKU-018",
+          "name": "CableTray Under-Desk Organizer",
+          "price": 34.0,
+          "unit_cost": 11.0,
+          "stock": 220,
+          "status": "active",
+          "supplier_max_restock": 500
+        },
+        {
+          "id": "SKU-019",
+          "name": "Braided USB-C Cable 2m",
+          "price": 18.0,
+          "unit_cost": 6.0,
+          "stock": 0,
+          "status": "active",
+          "supplier_max_restock": 600
+        },
+        {
+          "id": "SKU-020",
+          "name": "TechPouch Travel Organizer",
+          "price": 36.0,
+          "unit_cost": 13.0,
+          "stock": 250,
+          "status": "active",
+          "supplier_max_restock": 500
+        }
+      ],
+      "latency_ms": 14.5
+    },
+    {
+      "kind": "model",
+      "name": "chat",
+      "input": {
+        "message_count": 4
+      },
+      "output": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "fc_b05c706d-6272-4a75-b92f-7856dcf47714",
+            "type": "function",
+            "function": {
+              "name": "get_change_history",
+              "arguments": "{}"
+            }
+          }
+        ]
+      },
+      "usage": {
+        "queue_time": 0.153729225,
+        "prompt_tokens": 2881,
+        "prompt_time": 0.003466667,
+        "completion_tokens": 51,
+        "completion_time": 0.102927149,
+        "total_tokens": 2932,
+        "total_time": 0.106393816,
+        "prompt_tokens_details": {
+          "cached_tokens": 1792
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 31
+        }
+      },
+      "latency_ms": 294.8
+    },
+    {
+      "kind": "tool",
+      "name": "get_change_history",
+      "input": "{}",
+      "output": [
+        {
+          "id": "CHG-001",
+          "timestamp": "2026-11-04T09:15:00Z",
+          "product_id": "SKU-010",
+          "actor": "maya.lin",
+          "field": "price",
+          "old_value": "134.00",
+          "new_value": "129.00",
+          "note": "Seasonal price adjustment"
+        },
+        {
+          "id": "CHG-002",
+          "timestamp": "2026-11-11T14:30:00Z",
+          "product_id": "SKU-016",
+          "actor": "maya.lin",
+          "field": "price",
+          "old_value": "45.00",
+          "new_value": "42.00",
+          "note": "Matched competitor pricing"
+        },
+        {
+          "id": "CHG-003",
+          "timestamp": "2026-11-20T06:00:00Z",
+          "product_id": "SKU-001",
+          "actor": "pricing_sync_bot",
+          "field": "price",
+          "old_value": "99.00",
+          "new_value": "139.00",
+          "note": "Automated margin rule sync"
+        },
+        {
+          "id": "CHG-004",
+          "timestamp": "2026-11-22T02:10:00Z",
+          "product_id": "SKU-014",
+          "actor": "catalog_import_v2",
+          "field": "status",
+          "old_value": "active",
+          "new_value": "hidden",
+          "note": "Bulk catalog import"
+        }
+      ],
+      "latency_ms": 10.0
+    },
+    {
+      "kind": "model",
+      "name": "chat",
+      "input": {
+        "message_count": 6
+      },
+      "output": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "fc_93ff91dd-4d69-4af1-9533-fc05fca21381",
+            "type": "function",
+            "function": {
+              "name": "compare_periods",
+              "arguments": "{\"base_end\":\"2026-11-03\",\"base_start\":\"2026-10-23\",\"recent_end\":\"2026-12-06\",\"recent_start\":\"2026-11-23\"}"
+            }
+          }
+        ]
+      },
+      "usage": {
+        "queue_time": 0.153737266,
+        "prompt_tokens": 3144,
+        "prompt_time": 0.003242133,
+        "completion_tokens": 303,
+        "completion_time": 0.438375687,
+        "total_tokens": 3447,
+        "total_time": 0.44161782,
+        "prompt_tokens_details": {
+          "cached_tokens": 2048
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 230
+        }
+      },
+      "latency_ms": 627.2
+    },
+    {
+      "kind": "tool",
+      "name": "compare_periods",
+      "input": "{\"base_end\":\"2026-11-03\",\"base_start\":\"2026-10-23\",\"recent_end\":\"2026-12-06\",\"recent_start\":\"2026-11-23\"}",
+      "output": {
+        "product_id": null,
+        "baseline": {
+          "start": "2026-11-01",
+          "end": "2026-11-03",
+          "days": 3,
+          "page_views_per_day": 3923.0,
+          "orders_per_day": 242.67,
+          "revenue_per_day": 16249.67,
+          "gross_profit_per_day": 10081.5,
+          "conversion_pct": 6.19
+        },
+        "recent": {
+          "start": "2026-11-23",
+          "end": "2026-11-30",
+          "days": 8,
+          "page_views_per_day": 3865.0,
+          "orders_per_day": 195.0,
+          "revenue_per_day": 13099.75,
+          "gross_profit_per_day": 8219.06,
+          "conversion_pct": 5.05
+        },
+        "change_pct": {
+          "page_views": -1.48,
+          "orders": -19.64,
+          "revenue": -19.38,
+          "conversion": -18.44
+        },
+        "revenue_change_per_day": -3149.92,
+        "losing_products": [
+          {
+            "product_id": "SKU-001",
+            "name": "AeroPod Pro Wireless Earbuds",
+            "baseline_revenue_per_day": 3168.0,
+            "recent_revenue_per_day": 973.0,
+            "revenue_change_per_day": -2195.0
+          },
+          {
+            "product_id": "SKU-014",
+            "name": "ErgoStand Aluminum Laptop Riser",
+            "baseline_revenue_per_day": 1740.0,
+            "recent_revenue_per_day": 0.0,
+            "revenue_change_per_day": -1740.0
+          },
+          {
+            "product_id": "SKU-019",
+            "name": "Braided USB-C Cable 2m",
+            "baseline_revenue_per_day": 210.0,
+            "recent_revenue_per_day": 92.25,
+            "revenue_change_per_day": -117.75
+          }
+        ],
+        "others": {
+          "count": 17,
+          "revenue_change_per_day": 902.83
+        }
+      },
+      "latency_ms": 66.9
+    },
+    {
+      "kind": "model",
+      "name": "chat",
+      "input": {
+        "message_count": 8
+      },
+      "output": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "fc_5c7dd3e6-e080-4215-bddd-fd78a8084128",
+            "type": "function",
+            "function": {
+              "name": "find_issues",
+              "arguments": "{}"
+            }
+          }
+        ]
+      },
+      "usage": {
+        "queue_time": 0.285238645,
+        "prompt_tokens": 2543,
+        "prompt_time": 0.060853904,
+        "completion_tokens": 213,
+        "completion_time": 0.334071774,
+        "total_tokens": 2756,
+        "total_time": 0.394925678,
+        "completion_tokens_details": {
+          "reasoning_tokens": 198
+        }
+      },
+      "latency_ms": 713.0
+    },
+    {
+      "kind": "tool",
+      "name": "find_issues",
+      "input": "{}",
+      "output": [
+        {
+          "category": "price_change",
+          "role": "cause",
+          "product_id": "SKU-001",
+          "name": "AeroPod Pro Wireless Earbuds",
+          "change_id": "CHG-003",
+          "actor": "pricing_sync_bot",
+          "date": "2026-11-20",
+          "old_value": "99.00",
+          "new_value": "139.00",
+          "before": {
+            "start": "2026-11-01",
+            "end": "2026-11-19",
+            "days": 19,
+            "page_views_per_day": 417.32,
+            "orders_per_day": 32.05,
+            "revenue_per_day": 3173.21,
+            "gross_profit_per_day": 1827.0,
+            "conversion_pct": 7.68
+          },
+          "after": {
+            "start": "2026-11-21",
+            "end": "2026-11-30",
+            "days": 10,
+            "page_views_per_day": 421.4,
+            "orders_per_day": 7.0,
+            "revenue_per_day": 973.0,
+            "gross_profit_per_day": 679.0,
+            "conversion_pct": 1.66
+          },
+          "conversion_change_pct": -78.39
+        },
+        {
+          "category": "hidden_product",
+          "role": "cause",
+          "product_id": "SKU-014",
+          "name": "ErgoStand Aluminum Laptop Riser",
+          "change_id": "CHG-004",
+          "actor": "catalog_import_v2",
+          "date": "2026-11-22",
+          "old_value": "active",
+          "new_value": "hidden",
+          "stock": 240,
+          "before": {
+            "start": "2026-11-01",
+            "end": "2026-11-21",
+            "days": 21,
+            "page_views_per_day": 365.9,
+            "orders_per_day": 30.05,
+            "revenue_per_day": 1742.76,
+            "gross_profit_per_day": 1201.9,
+            "conversion_pct": 8.21
+          },
+          "days_of_cover_once_visible": 8.0
+        },
+        {
+          "category": "low_stock",
+          "role": "urgent_risk",
+          "product_id": "SKU-008",
+          "name": "Luma Desk Lamp Pro",
+          "stock": 105,
+          "orders_per_day_last_10_days": 34.9,
+          "days_of_cover": 3.0,
+          "suggested_restock_units": 384,
+          "target_cover_days": 14,
+          "suggested_restock_cost": 10752.0
+        },
+        {
+          "category": "restock_in_progress",
+          "role": "already_handled",
+          "product_id": "SKU-019",
+          "name": "Braided USB-C Cable 2m",
+          "stock": 0,
+          "orders_per_day_last_10_days": 13.0,
+          "days_of_cover": 0.0,
+          "open_order": "RO-002"
+        }
+      ],
+      "latency_ms": 16.8
+    },
+    {
+      "kind": "model",
+      "name": "chat",
+      "input": {
+        "message_count": 10
+      },
+      "output": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "fc_cdc6f631-46ea-4fd1-b17a-d715523a7032",
+            "type": "function",
+            "function": {
+              "name": "propose_changes",
+              "arguments": "{\"changes\":[{\"evidence\":\"CHG-003 price change from 99.00 to 139.00; find_issues shows conversion drop.\",\"kind\":\"price\",\"price\":99,\"product_id\":\"SKU-001\",\"reason\":\"Price increase on 2026-11-20 cut conversion by 78%, causing $2195/day revenue loss.\"},{\"evidence\":\"CHG-004 status change to hidden; find_issues identifies as cause.\",\"kind\":\"status\",\"product_id\":\"SKU-014\",\"reason\":\"Product hidden on 2026-11-22 eliminated $1740/day revenue.\",\"status\":\"active\"},{\"evidence\":\"find_issues low_stock category; suggested_restock_units 384.\",\"kind\":\"restock\",\"product_id\":\"SKU-008\",\"quantity\":384,\"reason\":\"Stock only 105 units gives 3 days cover; risk of stockout affecting revenue.\"}]}"
+            }
+          }
+        ]
+      },
+      "usage": {
+        "queue_time": 0.318018227,
+        "prompt_tokens": 3053,
+        "prompt_time": 0.071222477,
+        "completion_tokens": 561,
+        "completion_time": 0.849084601,
+        "total_tokens": 3614,
+        "total_time": 0.920307078,
+        "completion_tokens_details": {
+          "reasoning_tokens": 300
+        }
+      },
+      "latency_ms": 9352.3
+    },
+    {
+      "kind": "tool",
+      "name": "propose_changes",
+      "input": "{\"changes\":[{\"evidence\":\"CHG-003 price change from 99.00 to 139.00; find_issues shows conversion drop.\",\"kind\":\"price\",\"price\":99,\"product_id\":\"SKU-001\",\"reason\":\"Price increase on 2026-11-20 cut conversion by 78%, causing $2195/day revenue loss.\"},{\"evidence\":\"CHG-004 status change to hidden; find_issues identifies as cause.\",\"kind\":\"status\",\"product_id\":\"SKU-014\",\"reason\":\"Product hidden on 2026-11-22 eliminated $1740/day revenue.\",\"status\":\"active\"},{\"evidence\":\"find_issues low_stock category; suggested_restock_units 384.\",\"kind\":\"restock\",\"product_id\":\"SKU-008\",\"quantity\":384,\"reason\":\"Stock only 105 units gives 3 days cover; risk of stockout affecting revenue.\"}]}",
+      "output": [
+        {
+          "kind": "price",
+          "product_id": "SKU-001",
+          "allowed": true,
+          "violations": []
+        },
+        {
+          "kind": "status",
+          "product_id": "SKU-014",
+          "allowed": true,
+          "violations": []
+        },
+        {
+          "kind": "restock",
+          "product_id": "SKU-008",
+          "allowed": true,
+          "violations": []
+        }
+      ],
+      "latency_ms": 1058.9
+    },
+    {
+      "kind": "model",
+      "name": "chat",
+      "input": {
+        "message_count": 12
+      },
+      "output": {
+        "role": "assistant",
+        "content": "**Measured change (2026\u201110\u201123\u202f\u2192\u202f2026\u201111\u201103 vs\u202f2026\u201111\u201123\u202f\u2192\u202f2026\u201111\u201130)**  \n- Revenue\u202f/\u202fday fell from **$16\u202f249.67** to **$13\u202f099.75** \u2192 **\u201119.38\u202f%** (\u2011$3\u202f149.92 per day).  \n- Conversion\u202f% dropped from **6.19\u202f%** to **5.05\u202f%** \u2192 **\u201118.44\u202f%**.  \n\n**Root causes**  \n1. **SKU\u2011001 \u2013 AeroPod Pro Wireless Earbuds** \u2013 price was raised from **$99.00** to **$139.00** (change\u202fCHG\u2011003 on\u202f2026\u201111\u201120).  After the change conversion fell **\u201178.39\u202f%**, cutting revenue by **\u2011$2\u202f195.0** per day.  \n2. **SKU\u2011014 \u2013 ErgoStand Aluminum Laptop Riser** \u2013 status changed from **active** to **hidden** (change\u202fCHG\u2011004 on\u202f2026\u201111\u201122).  The product went from **$1\u202f740.0**/day revenue to **$0** \u2013 a loss of **\u2011$1\u202f740.0** per day.  \n\n**Urgent risks (not yet causes)**  \n- **SKU\u2011008 \u2013 Luma Desk Lamp Pro** \u2013 stock only **105** units gives **3\u202fdays** of cover; suggested restock **384** units (cost\u202f$10\u202f752.0).  Risk of stock\u2011out could further erode sales.  \n\n**Problems already being handled**  \n- **SKU\u2011019 \u2013 Braided USB\u2011C Cable 2m** \u2013 out of stock but an open restock order **RO\u2011002** is in progress (role\u202f=\u202falready_handled).  \n\n**Proposed changes (to be approved)**  \n\n| Kind | Product ID | Change | Reason / Evidence |\n|------|------------|--------|--------------------|\n| price | SKU\u2011001 | Set price back to **$99.00** | CHG\u2011003 price increase caused a **\u201178\u202f%** conversion drop and **\u2011$2\u202f195/day** revenue loss. |\n| status | SKU\u2011014 | Change status to **active** | CHG\u2011004 hid the product, eliminating **$1\u202f740/day** revenue. |\n| restock | SKU\u2011008 | Order **384** additional units | Low\u2011stock risk (3\u2011day cover) \u2013 restock will raise cover to the target **14\u202fdays**. |\n\n**Follow\u2011ups for the manager**  \n- After price revert for SKU\u2011001, monitor conversion and revenue for the next 7\u2011day window; confirm that daily revenue climbs back toward baseline.  \n- Verify that SKU\u2011014 is visible on the storefront and track its daily sales; aim to recover the lost **$1\u202f740/day**.  \n- Confirm the restock order for SKU\u2011008 is placed and expected delivery date; update inventory cover days once received.  \n- Keep an eye on the open order **RO\u2011002** for SKU\u2011019 to ensure it arrives on schedule.  \n- Run a new **compare_periods** analysis after these actions (e.g., 2026\u201112\u201107\u202f\u2192\u202f2026\u201112\u201113 vs. 2026\u201111\u201123\u202f\u2192\u202f2026\u201111\u201130) to verify that overall revenue and conversion have rebounded."
+      },
+      "usage": {
+        "queue_time": 0.156668409,
+        "prompt_tokens": 3316,
+        "prompt_time": 0.089801911,
+        "completion_tokens": 1175,
+        "completion_time": 1.7122865,
+        "total_tokens": 4491,
+        "total_time": 1.802088411,
+        "completion_tokens_details": {
+          "reasoning_tokens": 431
+        }
+      },
+      "latency_ms": 31096.2
+    },
+    {
+      "kind": "grounding",
+      "name": "numbers",
+      "input": {
+        "repaired": false
+      },
+      "output": [],
+      "latency_ms": 12.7
+    },
+    {
+      "kind": "approval",
+      "name": "price",
+      "input": "SKU-001 price: 139.00 -> 99.00 (-28.8%)\n  Evidence: CHG-003 price change from 99.00 to 139.00; find_issues shows conversion drop.\n  Reason: Price increase on 2026-11-20 cut conversion by 78%, causing $2195/day revenue loss.",
+      "output": true,
+      "latency_ms": 0.1
+    },
+    {
+      "kind": "write",
+      "name": "price",
+      "input": {
+        "product_id": "SKU-001",
+        "reason": "Price increase on 2026-11-20 cut conversion by 78%, causing $2195/day revenue loss.",
+        "kind": "price",
+        "price": 99.0
+      },
+      "output": {
+        "change": {
+          "product_id": "SKU-001",
+          "reason": "Price increase on 2026-11-20 cut conversion by 78%, causing $2195/day revenue loss.",
+          "kind": "price",
+          "price": 99.0
+        },
+        "outcome": "verified",
+        "detail": "read-back matches",
+        "before": "139.00",
+        "after": "99.00",
+        "write_attempts": 2
+      },
+      "latency_ms": 1099.0
+    },
+    {
+      "kind": "approval",
+      "name": "status",
+      "input": "SKU-014 status: hidden -> active\n  Evidence: CHG-004 status change to hidden; find_issues identifies as cause.\n  Reason: Product hidden on 2026-11-22 eliminated $1740/day revenue.",
+      "output": true,
+      "latency_ms": 0.0
+    },
+    {
+      "kind": "write",
+      "name": "status",
+      "input": {
+        "product_id": "SKU-014",
+        "reason": "Product hidden on 2026-11-22 eliminated $1740/day revenue.",
+        "kind": "status",
+        "status": "active"
+      },
+      "output": {
+        "change": {
+          "product_id": "SKU-014",
+          "reason": "Product hidden on 2026-11-22 eliminated $1740/day revenue.",
+          "kind": "status",
+          "status": "active"
+        },
+        "outcome": "verified",
+        "detail": "read-back after 1.0s of polling",
+        "before": "hidden",
+        "after": "active",
+        "write_attempts": 1
+      },
+      "latency_ms": 2048.9
+    },
+    {
+      "kind": "approval",
+      "name": "restock",
+      "input": "SKU-008 restock: 384 units x $28.00 = $10,752.00 (stock now 105)\n  Evidence: find_issues low_stock category; suggested_restock_units 384.\n  Reason: Stock only 105 units gives 3 days cover; risk of stockout affecting revenue.",
+      "output": true,
+      "latency_ms": 0.1
+    },
+    {
+      "kind": "write",
+      "name": "restock",
+      "input": {
+        "product_id": "SKU-008",
+        "reason": "Stock only 105 units gives 3 days cover; risk of stockout affecting revenue.",
+        "kind": "restock",
+        "quantity": 384
+      },
+      "output": {
+        "change": {
+          "product_id": "SKU-008",
+          "reason": "Stock only 105 units gives 3 days cover; risk of stockout affecting revenue.",
+          "kind": "restock",
+          "quantity": 384
+        },
+        "outcome": "verified",
+        "detail": "RO-003 is open for 384 units",
+        "before": "no open order",
+        "after": "RO-003: 384 units",
+        "write_attempts": 1
+      },
+      "latency_ms": 70.1
+    },
+    {
+      "kind": "report",
+      "name": "results",
+      "input": null,
+      "output": "RESULTS\n  VERIFIED   price SKU-001: 139.00 -> 99.00  (read-back matches)\n  VERIFIED   status SKU-014: hidden -> active  (read-back after 1.0s of polling)\n  VERIFIED   restock SKU-008: no open order -> RO-003: 384 units  (RO-003 is open for 384 units)\nSUCCESS",
+      "latency_ms": 0.0
+    }
+  ]
+}

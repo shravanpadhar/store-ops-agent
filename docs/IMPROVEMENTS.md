@@ -329,3 +329,40 @@ up, in this order:
 No Gemini run finished, so there is **no Gemini score**. The partial run above is reported as
 partial. The Phase 7 proof traces and the `--live 3` scorecard wait for Groq's daily
 budget.
+
+## Phase 7: live proof (22 Dec 2026)
+
+Model: **`openai/gpt-oss-120b`** on Groq. On Groq the daily limits apply per model, and this
+model's budget was unused. Qwen's had gone on Phase 6, and the Gemini backup allows only 20
+requests a day (see above). No new key was needed.
+
+**Bugs the live runs found, fixed before the proof runs** (commit `233c6a2`, 3 new tests):
+
+| Seen live | Fix |
+| --- | --- |
+| gpt-oss called `propose_changes` with invented fields (`type`, `new_price`). Groq rejected the call (400) before our code saw it, ending the run | The tool description now shows the exact fields. This was the only change the model sees. It is untested on Qwen (no Qwen budget left) |
+| `compare_periods` echoed the dates it was **asked** for. The model asked for 20 Oct-3 Nov and the tool reported "2026-10-20" although data starts on 1 Nov | Windows report the first and last dates that actually have data |
+| The grounding check flagged 12 numbers in a **correct** answer: gpt-oss writes `2026‑11‑20` with non-breaking hyphens and `16 249.67` with a thin space | Those characters are read like ASCII. The same answer now gives 0 flags |
+| A repair answer that was empty, its output spent entirely on hidden reasoning, **passed** the grounding check | An empty answer now counts as ungrounded. Configuration: `LLM_MAX_TOKENS=4000` for gpt-oss |
+
+**Proof traces** (`examples/`, details in `examples/README.md`):
+- `trace_success.json`: `SUCCESS`, all three changes verified. The price was verified on the
+  second attempt because the default fault drops the first write.
+- `trace_partial_failure.json`: with `silent_price_fail_mode=always`, SKU-001 `FAILED` after
+  2 attempts, the other two verified, `INCOMPLETE: 2 of 3`, exit code 1.
+
+The owner approved the changes in chat and asked the assistant to type the `y` answers.
+How that was done is stated in `examples/README.md`.
+
+**Live scorecard, `--live 3`, gpt-oss-120b, recorded as returned:**
+
+| Run | Correct /3 | Wrong | Ungrounded | Repairs | Calls | Tokens | Seconds |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `20261222T044213Z-09aed6` | 3 | 0 | 0 | 0 | 7 | 21,389 | 28.8 |
+| `20261222T044242Z-d78d49` | 3 | 0 | 0 | 0 | 9 | 26,021 | 81.1 |
+| `20261222T044403Z-6b36f5` | 3 | 0 | 0 | 0 | 8 | 23,374 | 68.7 |
+
+Unlike Qwen at temperature 0, gpt-oss's runs differ (7-9 calls), so these three are a real
+sample. Earlier gpt-oss runs that failed (a Groq 400 before the description fix, an empty
+answer before the `max_tokens` change, a network `ConnectError`) are kept in the trace folder
+and listed here, not hidden. Mutation check on the final code: **23/23 caught**. Tests: 96.
