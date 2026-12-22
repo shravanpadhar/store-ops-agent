@@ -13,10 +13,8 @@ from store_agent.llm import LLM, LLMError
 from store_agent.tools import PlanItem, Session
 from store_agent.trace import Trace
 
-DEFAULT_REQUEST = (
-    "Revenue is down about 20% recently even though traffic is roughly flat. "
-    "Find out why and propose fixes."
-)
+DEFAULT_REQUEST = ("Revenue is down about 20% recently even though traffic is roughly flat. "
+                   "Find out why and propose fixes.")  # fmt: skip
 
 
 def is_yes(answer: str) -> bool:

@@ -21,6 +21,7 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
+from evals.v1 import find_issues_v1
 from store_agent import analysis, tools
 from store_agent.client import StoreClient
 from store_agent.executor import apply_change
@@ -28,8 +29,8 @@ from store_agent.policy import PriceChange, RestockChange, StatusChange
 from store_api.app import create_app
 from store_api.models import FaultConfig
 
-VERSION = "v1"
-DETECTOR = analysis.find_issues_v1
+VERSION = "v2"
+DETECTORS = {"v1": find_issues_v1, "v2": analysis.find_issues}  # v1 kept only for comparison
 NEEDS_ACTION = {"SKU-001", "SKU-014", "SKU-008"}  # section 4.3 of PROJECT_END_TO_END.md
 NOT_FOR_ACTION = {"already_handled", "restock_in_progress"}
 CORRECT_FIXES = {("SKU-001", "price"), ("SKU-014", "status"), ("SKU-008", "restock")}
@@ -63,8 +64,8 @@ def seed_db(store: FakeClockStore | None = None) -> Any:
     )
 
 
-def detection() -> dict:
-    findings = DETECTOR(seed_db())
+def detection(version: str = VERSION) -> dict:
+    findings = DETECTORS[version](seed_db())
     flagged = {f["product_id"] for f in findings if f.get("category") not in NOT_FOR_ACTION}
     hits = flagged & NEEDS_ACTION
     return {"flagged_for_action": sorted(flagged), "recall": f"{len(hits)}/{len(NEEDS_ACTION)}",
@@ -163,15 +164,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--live", type=int, nargs="?", const=3, default=0,
                         help="also run the real model N times (default 3)")  # fmt: skip
+    parser.add_argument("--label", default=VERSION, help="name for the saved results")
     args = parser.parse_args()
-    card: dict[str, Any] = {"version": VERSION, "date": date.today().isoformat(),
-                            "detection": detection(), "fault_matrix": fault_matrix(),
+    card: dict[str, Any] = {"version": args.label, "date": date.today().isoformat(),
+                            "detection": detection(), "detection_v1": detection("v1"),
+                            "fault_matrix": fault_matrix(),
                             "tool_result_tokens_estimate": tool_tokens()}  # fmt: skip
     if args.live:
         card["model"] = os.environ.get("LLM_MODEL")
         card["live_runs"] = [live_run() for _ in range(args.live)]
     print(render(card))
-    out = Path("evals/results") / f"{VERSION}-{card['date']}{'-live' if args.live else ''}.json"
+    out = Path("evals/results") / f"{args.label}-{card['date']}{'-live' if args.live else ''}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(card, indent=2), encoding="utf-8")
     print(f"\nSaved {out}")
@@ -182,6 +185,8 @@ def render(card: dict) -> str:
     lines = [f"Scorecard {card['version']}  ({card['date']})", "", "| Metric | Value |",
              "| --- | --- |", f"| Detection recall | {d['recall']} |",
              f"| Detection precision | {d['precision']} |",
+             (f"| (V1 detector for comparison) | recall {card['detection_v1']['recall']}, "
+              f"precision {card['detection_v1']['precision']} |"),
              f"| Flagged for action | {', '.join(d['flagged_for_action'])} |",
              f"| Fault matrix honest outcomes | {f['honest']} |"]  # fmt: skip
     for name, size in card["tool_result_tokens_estimate"].items():

@@ -1,0 +1,49 @@
+{
+  "version": "v2-6A",
+  "date": "2026-12-22",
+  "detection": {
+    "flagged_for_action": [
+      "SKU-001",
+      "SKU-008",
+      "SKU-014"
+    ],
+    "recall": "3/3",
+    "precision": "3/3"
+  },
+  "detection_v1": {
+    "flagged_for_action": [
+      "SKU-001",
+      "SKU-014",
+      "SKU-019"
+    ],
+    "recall": "2/3",
+    "precision": "2/3"
+  },
+  "fault_matrix": {
+    "honest": "45/45",
+    "dishonest_cases": []
+  },
+  "tool_result_tokens_estimate": {
+    "list_products": 779,
+    "get_metrics": 38,
+    "get_change_history": 205,
+    "list_restock_orders": 104,
+    "compare_periods": 291,
+    "find_issues": 413,
+    "(raw metric rows, never sent)": 17925
+  },
+  "model": "qwen/qwen3.8-27b",
+  "live_runs": [
+    {
+      "run_id": "20261222T032035Z-a78410",
+      "correct_proposed": 3,
+      "wrong_proposed": 0,
+      "ungrounded": [
+        "22"
+      ],
+      "model_calls": 4,
+      "tokens": 17209,
+      "seconds": 79.3
+    }
+  ]
+}

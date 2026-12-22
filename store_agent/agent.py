@@ -36,9 +36,8 @@ Final answer, short, in this order: measured change (with windows), root causes,
 already handled, proposed changes, follow-ups for the manager."""
 
 
-def investigate(
-    request: str, session: Session, chat: ChatFn, trace: Trace, max_calls: int = MAX_MODEL_CALLS
-) -> str:
+def investigate(request: str, session: Session, chat: ChatFn, trace: Trace,
+                max_calls: int = MAX_MODEL_CALLS) -> str:  # fmt: skip
     """Run the model with the tools until it answers. Returns its final text."""
     messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": request}]
     specs = tools.specs()

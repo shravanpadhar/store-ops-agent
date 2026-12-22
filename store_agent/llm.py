@@ -34,12 +34,10 @@ class LLM:
         """Build from LLM_* variables. Raises LLMError if there is no key."""
         if not os.environ.get("LLM_API_KEY"):
             raise LLMError("LLM_API_KEY is not set. Copy .env.example to .env and add your key.")
-        return cls(
-            base_url=os.environ.get("LLM_BASE_URL", "https://api.groq.com/openai/v1"),
-            model=os.environ.get("LLM_MODEL", "qwen/qwen3.8-27b"),
-            api_key=os.environ["LLM_API_KEY"],
-            max_tokens=int(os.environ.get("LLM_MAX_TOKENS", "1000")),
-        )
+        env = os.environ.get
+        return cls(env("LLM_BASE_URL", "https://api.groq.com/openai/v1"),
+                   env("LLM_MODEL", "qwen/qwen3.8-27b"), os.environ["LLM_API_KEY"],
+                   int(env("LLM_MAX_TOKENS", "1000")))  # fmt: skip
 
     def __call__(self, messages: list[dict], tools: list[dict]) -> tuple[dict, dict]:
         """Return (assistant message, token usage). Waits out 429s up to 3 times."""
@@ -69,9 +67,7 @@ def _clean(message: dict[str, Any]) -> dict:
     content = _THINK.sub("", message.get("content") or "")
     cleaned: dict[str, Any] = {"role": "assistant", "content": content}
     if message.get("tool_calls"):
-        cleaned["tool_calls"] = [
-            {"id": c["id"], "type": "function",
-             "function": {"name": c["function"]["name"], "arguments": c["function"]["arguments"]}}
-            for c in message["tool_calls"]
-        ]  # fmt: skip
+        cleaned["tool_calls"] = [{"id": c["id"], "type": "function", "function": {
+            "name": c["function"]["name"], "arguments": c["function"]["arguments"]}}
+            for c in message["tool_calls"]]  # fmt: skip
     return cleaned

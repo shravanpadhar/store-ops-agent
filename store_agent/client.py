@@ -18,9 +18,8 @@ class StoreError(Exception):
 class StoreClient:
     """Typed reads plus a raw `request` for writes. `http` and `sleep` are injected for tests."""
 
-    def __init__(
-        self, http: httpx.Client, sleep: Callable[[float], None] = time.sleep, max_attempts: int = 5
-    ) -> None:
+    def __init__(self, http: httpx.Client, sleep: Callable[[float], None] = time.sleep,
+                 max_attempts: int = 5) -> None:  # fmt: skip
         if max_attempts < 1:
             raise ValueError("max_attempts must be at least 1")
         self._http = http

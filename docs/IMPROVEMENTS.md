@@ -83,3 +83,58 @@ of crashing.
 
 **What V2 has to improve:** detect SKU-008 (recall), stop counting SKU-019 as needing action
 (precision), and fit the final answer inside the output cap.
+
+## Phase 6: methods, one at a time
+
+Live runs below are **one run per method**, not three. Phase 5 showed that runs at temperature 0
+are identical, and Groq's free tier allows 200,000 tokens a day. Model: `qwen/qwen3.8-27b`.
+
+### 6A. Better diagnosis: join causes to effects (KEPT)
+
+- **Hypothesis:** V1 sees only falling revenue, so it misses a stockout that hasn't happened yet
+  and can't tell a fixed problem from an open one. Joining metrics to the change history,
+  the catalog and the open orders in SQL should find all three problems and label SKU-019 as
+  handled.
+- **Change:** `analysis.find_issues` (V2) runs three checks and contains no product IDs:
+  1. **Price changes still in effect:** conversion before the change day against after it,
+     leaving the change day out. Flagged at a drop of 30% or more, with gross profit.
+  2. **Hidden products:** in stock and selling before they were hidden.
+  3. **Stock cover:** stock / orders per day over the last 10 days, counting days with sales.
+     Flagged under 7 days. With an open order it is labelled `restock_in_progress`. Otherwise
+     it suggests `min(ceil(rate x 14 - stock), supplier max)` units.
+
+  Every finding has a `role`: `cause`, `urgent_risk` or `already_handled`.
+  `find_issues_v1` moved to `evals/v1.py`. It is kept only to measure against.
+- **Every finding matches section 4.3** (tested in `tests/test_analysis.py`):
+  - SKU-001: CHG-003, conversion 7.68% → 1.66%, orders 32.05 → 7.00 a day, gross profit
+    $1,827.00 → $679.00 a day.
+  - SKU-014: CHG-004, $1,742.76 and 30.05 orders a day over 1-21 Nov, 240 in stock, 8.0 days
+    of cover once visible.
+  - SKU-008: 34.9 a day, 3.0 days of cover, 384 units for $10,752.00.
+  - SKU-019: `restock_in_progress` via RO-002.
+  - SKU-010 and SKU-016 (price changes that kept conversion) are not flagged.
+
+| Metric | V1 | After 6A |
+| --- | --- | --- |
+| Detection recall | 2/3 | **3/3** |
+| Detection precision | 2/3 | **3/3** |
+| Fault matrix honest outcomes | 45/45 | 45/45 |
+| `find_issues` result, tokens (est.) | 116 | 413 |
+| Live: correct fixes proposed | 2/3 (×3 runs) | **3/3** |
+| Live: wrong proposals | 0 | 0 |
+| Live: model calls | 5 | **4** |
+| Live: total tokens | 24,176 | **17,209** |
+| Live: seconds | 133.5-192.0 | 79.3 |
+| Live: final answer cut off | yes | no (761 output tokens) |
+| Live: ungrounded numbers | `1000` (code's note) | `22` (see below) |
+
+- **Decision: keep.** Every measure improved or held. The bigger tool result is more than repaid
+  by the call it saves: the model no longer has to work out the diagnosis itself.
+- **The ungrounded `22` is a false positive of the check:** the model wrote partial dates
+  ("11-04, 11-11, 11-20, 11-22"). The reference regex skips only full `YYYY-MM-DD` dates, so
+  `22` matched nothing. `04`, `11` and `20` happened to match other numbers. This is input for
+  6C.
+- **A weakness left open:** the model left out *every* change day, including the two harmless
+  ones (CHG-001, CHG-002). That left a 3-day baseline (1-3 Nov against 23-30 Nov) and a
+  measured drop of 19.38%, instead of 18.81% for 1-19 against 21-30 Nov. Both figures come
+  from tool results, but the 3-day baseline is thin. Run: `20261222T032035Z-a78410`.

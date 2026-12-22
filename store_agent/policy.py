@@ -60,20 +60,15 @@ def _check_price(change: PriceChange, product: dict) -> list[str]:
 def _check_restock(change: RestockChange, product: dict, open_orders: list[dict]) -> list[str]:
     violations = []
     if change.quantity > product["supplier_max_restock"]:
-        violations.append(
-            f"over_supplier_max: {change.quantity} > {product['supplier_max_restock']}"
-        )
+        violations.append(f"over_supplier_max: {change.quantity} > {product['supplier_max_restock']}")
     for order in open_orders:
         if order["product_id"] == change.product_id and order["status"] == "open":
-            violations.append(
-                f"restock_already_open: {order['id']} for {order['quantity']} units"
-            )
+            violations.append(f"restock_already_open: {order['id']} for {order['quantity']} units")
     return violations
 
 
-def check(
-    change: PriceChange | StatusChange | RestockChange, product: dict, open_orders: list[dict]
-) -> list[str]:
+def check(change: PriceChange | StatusChange | RestockChange, product: dict,
+          open_orders: list[dict]) -> list[str]:  # fmt: skip
     """Return every rule the change breaks against this product data. Empty means allowed."""
     if product["id"] != change.product_id:
         return [f"wrong_product: change is for {change.product_id}, data is for {product['id']}"]

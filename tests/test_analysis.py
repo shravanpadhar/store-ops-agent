@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from evals.v1 import find_issues_v1
 from store_agent import analysis
 
 BASE = ("2026-11-01", "2026-11-19")  # 20 Nov left out: SKU-001's price changed that morning
@@ -98,6 +99,39 @@ def test_conversion_is_total_orders_over_total_views() -> None:
 
 
 def test_v1_detector_baseline(db) -> None:
-    flagged = [issue["product_id"] for issue in analysis.find_issues_v1(db)]
+    flagged = [issue["product_id"] for issue in find_issues_v1(db)]
     # The weaknesses are expected: SKU-008's stockout risk is missed, SKU-019 is already handled.
     assert flagged == ["SKU-001", "SKU-014", "SKU-019"]
+
+
+def test_v2_finds_each_cause_and_risk_with_its_evidence(db) -> None:
+    found = {f["product_id"]: f for f in analysis.find_issues(db)}
+    assert list(found) == ["SKU-001", "SKU-014", "SKU-008", "SKU-019"]
+    price = found["SKU-001"]
+    assert (price["category"], price["role"], price["change_id"]) == ("price_change", "cause", "CHG-003")
+    assert (price["before"]["end"], price["after"]["start"]) == ("2026-11-19", "2026-11-21")
+    assert (price["before"]["conversion_pct"], price["after"]["conversion_pct"]) == (7.68, 1.66)
+    assert (price["before"]["orders_per_day"], price["after"]["orders_per_day"]) == (32.05, 7.00)
+    assert (price["before"]["gross_profit_per_day"], price["after"]["gross_profit_per_day"]) == (
+        1827.00, 679.00)
+    hidden = found["SKU-014"]
+    assert (hidden["category"], hidden["change_id"], hidden["stock"]) == ("hidden_product", "CHG-004", 240)
+    assert (hidden["before"]["end"], hidden["before"]["revenue_per_day"]) == ("2026-11-21", 1742.76)
+    assert (hidden["before"]["orders_per_day"], hidden["days_of_cover_once_visible"]) == (30.05, 8.0)
+
+
+def test_v2_low_stock_and_already_handled(db) -> None:
+    found = {f["product_id"]: f for f in analysis.find_issues(db)}
+    lamp = found["SKU-008"]
+    assert (lamp["category"], lamp["role"], lamp["days_of_cover"]) == ("low_stock", "urgent_risk", 3.0)
+    assert lamp["orders_per_day_last_10_days"] == 34.9
+    assert (lamp["suggested_restock_units"], lamp["suggested_restock_cost"]) == (384, 10752.00)
+    cable = found["SKU-019"]
+    assert (cable["category"], cable["role"], cable["open_order"]) == (
+        "restock_in_progress", "already_handled", "RO-002")
+    assert "suggested_restock_units" not in cable
+
+
+def test_v2_ignores_price_changes_that_kept_conversion(db) -> None:
+    flagged = {f["product_id"] for f in analysis.find_issues(db)}
+    assert not flagged & {"SKU-010", "SKU-016"}  # distractors: conversion held steady

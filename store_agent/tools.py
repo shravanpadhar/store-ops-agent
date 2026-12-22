@@ -94,8 +94,10 @@ def compare_periods(session: Session, args: ComparePeriods) -> dict:
 
 
 def find_issues(session: Session, _: NoArgs) -> list[dict]:
-    """Products whose revenue fell more than 20% in the last 10 days against the 10 before."""
-    return analysis.find_issues_v1(session.ensure_db())
+    """Diagnosis computed in code: price changes still in effect that cut conversion by 30%+,
+    hidden products that were selling, and stock under 7 days of cover. Each finding has a
+    role: cause, urgent_risk or already_handled (an open restock order covers it)."""
+    return analysis.find_issues(session.ensure_db())
 
 
 def propose_changes(session: Session, args: ProposeChanges) -> list[dict]:
@@ -129,14 +131,10 @@ def _short(error: ValidationError) -> str:
 
 
 ToolFn = Callable[[Session, Any], Any]
-TOOLS: dict[str, tuple[type[BaseModel], ToolFn]] = {
-    f.__name__: (model, f)
-    for model, f in [
-        (NoArgs, list_products), (NoArgs, get_metrics), (NoArgs, get_change_history),
-        (NoArgs, list_restock_orders), (ComparePeriods, compare_periods), (NoArgs, find_issues),
-        (ProposeChanges, propose_changes),
-    ]
-}  # fmt: skip
+TOOLS: dict[str, tuple[type[BaseModel], ToolFn]] = {f.__name__: (model, f) for model, f in [
+    (NoArgs, list_products), (NoArgs, get_metrics), (NoArgs, get_change_history),
+    (NoArgs, list_restock_orders), (ComparePeriods, compare_periods), (NoArgs, find_issues),
+    (ProposeChanges, propose_changes)]}  # fmt: skip
 
 
 def specs() -> list[dict]:
