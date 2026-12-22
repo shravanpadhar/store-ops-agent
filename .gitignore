@@ -10,3 +10,5 @@ dist/
 *.sqlite
 *.sqlite3
 traces/
+.env.*
+!.env.example

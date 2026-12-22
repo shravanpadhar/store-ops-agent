@@ -303,3 +303,29 @@ The V1 live column is the 3 identical runs from Phase 5.
 chose a 3-day baseline. Every run so far pays for one repair turn caused by shortened dates. The
 grounding check can't tell which product a number belongs to. V2's live figures come from one
 run each, not three.
+
+## Phase 7 notes: running on the Gemini backup (22 Dec 2026)
+
+Groq's free 200,000 tokens/day had been used up by Phase 6, so Phase 7's live runs were tried
+on the documented backup, Google Gemini (`gemini-helium`, OpenAI-compatible endpoint). The
+owner chose this after being told about Gemini's free-tier data use. Three real problems came
+up, in this order:
+
+1. **400 "Function call is missing a thought_signature"** (3/3 runs). Gemini attaches a
+   signature to each tool call (`extra_content.google.thought_signature`) and requires it
+   back. `llm._clean` dropped every non-standard field. **Fix:** keep `extra_content` when
+   present. Groq requests are unchanged. A new test covers both providers and fails on the old
+   code.
+2. **Empty, cut-off final answers** (2 runs; the third got a 503 "high demand"). Gemini's
+   hidden thinking counts toward `max_tokens`. The 1,000 cap chosen for Groq's per-minute
+   output limit left no room for the answer. Both runs proposed **0** fixes. **Fix:**
+   configuration only, `LLM_MAX_TOKENS=8000` for Gemini.
+3. **429 "Generate content requests per day limit exceeded", limit 20** (3/3 runs). The
+   first of these runs had already proposed **all three correct fixes, all allowed by
+   policy**, before the quota stopped it ahead of the final answer
+   (`20261222T041011Z-b34743`). Gemini's free tier is too small for this project's runs:
+   about 3 runs a day.
+
+No Gemini run finished, so there is **no Gemini score**. The partial run above is reported as
+partial. The Phase 7 proof traces and the `--live 3` scorecard wait for Groq's daily
+budget.

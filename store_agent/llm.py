@@ -63,10 +63,12 @@ class LLM:
 
 
 def _clean(message: dict[str, Any]) -> dict:
-    """Keep only fields every provider accepts back, and drop any inline reasoning."""
+    """Keep only the fields providers accept back, and drop any inline reasoning. A tool call's
+    `extra_content` is kept when present: Gemini requires its thought_signature to be returned."""
     content = _THINK.sub("", message.get("content") or "")
     cleaned: dict[str, Any] = {"role": "assistant", "content": content}
     if message.get("tool_calls"):
         cleaned["tool_calls"] = [{"id": c["id"], "type": "function", "function": {
-            k: c["function"][k] for k in ("name", "arguments")}} for c in message["tool_calls"]]
+            k: c["function"][k] for k in ("name", "arguments")},
+            **{k: c[k] for k in ("extra_content",) if k in c}} for c in message["tool_calls"]]
     return cleaned

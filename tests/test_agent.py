@@ -219,3 +219,18 @@ def test_still_ungrounded_after_repair_is_flagged_not_hidden(store) -> None:
     text = investigate("Why?", Session(store.client()), model, Trace(directory=".unused"))
     assert text == "WARNING: not found in any tool result: 24\n\nRevenue fell 24%."
     assert len(model.seen) == 2  # exactly one repair turn, never a loop
+
+
+def test_llm_returns_gemini_thought_signature_and_nothing_extra_for_groq() -> None:
+    signed = {"id": "c1", "type": "function", "index": 0,
+              "function": {"name": "find_issues", "arguments": "{}"},
+              "extra_content": {"google": {"thought_signature": "sig"}}}  # fmt: skip
+    plain = {key: value for key, value in signed.items() if key != "extra_content"}
+    for call, expected in [(signed, {"google": {"thought_signature": "sig"}}), (plain, None)]:
+        reply = {"choices": [{"message": {"role": "assistant", "tool_calls": [call]},
+                              "finish_reason": "tool_calls"}]}  # fmt: skip
+        http = httpx.Client(transport=httpx.MockTransport(lambda r, b=reply: httpx.Response(200, json=b)))
+        message, _ = LLM("https://llm.test/v1", "m", "k", http=http)([], [])
+        kept = message["tool_calls"][0]
+        assert kept.get("extra_content") == expected
+        assert "index" not in kept  # other provider-only fields are still dropped
