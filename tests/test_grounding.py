@@ -23,3 +23,9 @@ def test_grounded_text_passes(prose: str) -> None:
 def test_invented_and_misrounded_numbers_are_caught() -> None:
     prose = "Revenue fell 18.9% (really 18.81%) and 3.2 days of cover remain."
     assert ungrounded_numbers(prose, EVIDENCE) == ["18.9", "3.2"]
+
+
+def test_unicode_hyphens_and_thin_spaces_are_read_like_ascii() -> None:
+    # Seen live from openai/gpt-oss-120b: non-breaking hyphens in IDs and dates, thin spaces in numbers.
+    prose = "SKU\u2011008 on 2026\u201111\u201120: $10\u202f752 for 105 units, \u221218.81\u202f%."
+    assert ungrounded_numbers(prose, EVIDENCE) == []

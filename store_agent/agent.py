@@ -51,7 +51,7 @@ def investigate(request: str, session: Session, chat: ChatFn, trace: Trace,
         text = message.get("content") or ""
         evidence = [request] + [m["content"] for m in messages if m["role"] == "tool"]
         with trace.step("grounding", "numbers", {"repaired": repaired}) as entry:
-            missing = entry["output"] = ungrounded_numbers(text, evidence)
+            missing = entry["output"] = ungrounded_numbers(text, evidence) if text.strip() else ["(empty answer)"]
         if not missing or repaired:  # one repair turn at most, then a visible warning
             return f"WARNING: not found in any tool result: {', '.join(missing)}\n\n{text}" if missing else text
         repaired = True

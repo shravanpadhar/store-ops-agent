@@ -234,3 +234,10 @@ def test_llm_returns_gemini_thought_signature_and_nothing_extra_for_groq() -> No
         kept = message["tool_calls"][0]
         assert kept.get("extra_content") == expected
         assert "index" not in kept  # other provider-only fields are still dropped
+
+
+def test_empty_final_answer_never_passes_the_grounding_check(store) -> None:
+    model = ScriptedModel(answer(""), answer("   "), answer("never requested"))
+    text = investigate("Why?", Session(store.client()), model, Trace(directory=".unused"))
+    assert text.startswith("WARNING: not found in any tool result: (empty answer)")
+    assert len(model.seen) == 2

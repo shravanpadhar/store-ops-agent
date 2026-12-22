@@ -38,8 +38,7 @@ def main() -> int:
     except LLMError as error:
         print(f"{error} Run with `uv run --env-file .env store-agent`.")
         return 2
-    request = " ".join(sys.argv[1:]) or DEFAULT_REQUEST
-    trace = Trace()
+    request, trace = " ".join(sys.argv[1:]) or DEFAULT_REQUEST, Trace()
     store_url = os.environ.get("STORE_BASE_URL", "http://127.0.0.1:8100")
     try:
         with httpx.Client(base_url=store_url, timeout=10) as http:

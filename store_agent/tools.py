@@ -99,7 +99,9 @@ def find_issues(session: Session, _: NoArgs) -> list[dict]:
 
 def propose_changes(session: Session, args: ProposeChanges) -> list[dict]:
     """Propose fixes for human approval. Does NOT write. Replaces any earlier proposal.
-    Returns the policy decision for each change; blocked changes are never shown to the human."""
+    Returns the policy decision for each change; blocked changes are never shown to the human.
+    Use these exact fields: {"changes":[{"kind":"price","product_id":"ID","price":12.5,"reason":
+    "...","evidence":"..."}]}; kind=status uses "status", kind=restock uses "quantity"."""
     products = {p["id"]: p for p in session.store.products()}
     open_orders = [o for o in session.store.restock_orders() if o["status"] == "open"]
     plan, seen, decisions = [], set(), []

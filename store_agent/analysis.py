@@ -53,10 +53,11 @@ def _pct_change(old: float | None, new: float | None) -> float | None:
 
 
 def _window(db: sqlite3.Connection, start: str, end: str, product_id: str | None) -> Row:
-    sql = "SELECT COUNT(DISTINCT date) FROM metrics WHERE date BETWEEN ? AND ?"
-    days = db.execute(sql, (start, end)).fetchone()[0]
+    sql = "SELECT COUNT(DISTINCT date), MIN(date), MAX(date) FROM metrics WHERE date BETWEEN ? AND ?"
+    days, first, last = db.execute(sql, (start, end)).fetchone()
     if days == 0:
         raise ValueError(f"no metrics between {start} and {end}")
+    start, end = first, last  # report the dates that have data, never the dates asked for
     raw = db.execute(_WINDOW_SQL, {"start": start, "end": end, "product_id": product_id}).fetchone()
     views, orders = raw["views"] or 0, raw["orders"] or 0
     return {"start": start, "end": end, "days": days, "page_views_per_day": views / days,

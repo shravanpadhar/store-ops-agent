@@ -135,3 +135,12 @@ def test_v2_low_stock_and_already_handled(db) -> None:
 def test_v2_ignores_price_changes_that_kept_conversion(db) -> None:
     flagged = {f["product_id"] for f in analysis.find_issues(db)}
     assert not flagged & {"SKU-010", "SKU-016"}  # distractors: conversion held steady
+
+
+def test_windows_report_the_dates_that_have_data_not_the_dates_asked_for(db) -> None:
+    # Seen live: a model asked for 20 Oct-3 Nov; only 1-3 Nov exist, and the tool echoed "2026-10-20".
+    result = analysis.compare_periods(db, "2026-10-20", "2026-11-03", "2026-11-23", "2026-12-06")
+    assert (result["baseline"]["start"], result["baseline"]["end"], result["baseline"]["days"]) == (
+        "2026-11-01", "2026-11-03", 3)
+    assert (result["recent"]["start"], result["recent"]["end"], result["recent"]["days"]) == (
+        "2026-11-23", "2026-11-30", 8)
