@@ -76,9 +76,20 @@ Problems already being handled
 - SKU-019 – Braided USB-C Cable 2m – out of stock but an open restock order RO-002 is in progress
 ```
 
-Approval prompts, written by code, not the model (one shown):
+The three proposed changes, as the approval prompts showed them. The first line of each is
+written by code from fresh store data; evidence and reason are the model's. Each was answered `y`:
 
 ```
+SKU-001 price: 139.00 -> 99.00 (-28.8%)
+  Evidence: CHG-003 price change from 99.00 to 139.00; find_issues shows conversion drop.
+  Reason: Price increase on 2026-11-20 cut conversion by 78%, causing $2195/day revenue loss.
+  Apply this change? [y/N]
+
+SKU-014 status: hidden -> active
+  Evidence: CHG-004 status change to hidden; find_issues identifies as cause.
+  Reason: Product hidden on 2026-11-22 eliminated $1740/day revenue.
+  Apply this change? [y/N]
+
 SKU-008 restock: 384 units x $28.00 = $10,752.00 (stock now 105)
   Evidence: find_issues low_stock category; suggested_restock_units 384.
   Reason: Stock only 105 units gives 3 days cover; risk of stockout affecting revenue.
